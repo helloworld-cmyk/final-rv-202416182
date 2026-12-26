@@ -1,0 +1,112 @@
+== Mốc 0 — trước khi tạo đơn (26/12/2026 16:42:55)
+tồn thực | đang giữ | khả dụng
+50 | 1 | 49
+
+== Mốc A — đơn nháp, đã kiểm tra khả năng đáp ứng  (đơn ur05-20261226-01, 26/12/2026 16:43:33)
+tồn thực | đang giữ | khả dụng
+50 | 1 | 49
+đơn: DRAFT | 
+lô | nhiệm vụ | vận đơn: 
+biến động tồn của mã hàng kể từ khi tạo đơn (loại | Δ thực | Δ giữ):
+
+== Mốc B — đã xác nhận và giữ hàng  (đơn ur05-20261226-01, 26/12/2026 16:44:39)
+tồn thực | đang giữ | khả dụng
+50 | 11 | 39
+đơn: CONFIRMED | 
+lô | nhiệm vụ | vận đơn: HELD | PENDING | -;
+biến động tồn của mã hàng kể từ khi tạo đơn (loại | Δ thực | Δ giữ):
+RESERVE | 0 | 10
+
+== Mốc C — nhiệm vụ đã sẵn sàng bàn giao (READY)  (đơn ur05-20261226-01, 26/12/2026 16:46:11)
+tồn thực | đang giữ | khả dụng
+50 | 11 | 39
+đơn: CONFIRMED | 
+lô | nhiệm vụ | vận đơn: HELD | READY | -;
+biến động tồn của mã hàng kể từ khi tạo đơn (loại | Δ thực | Δ giữ):
+RESERVE | 0 | 10
+
+== Mốc D — đã bàn giao đủ 10  (đơn ur05-20261226-01, 26/12/2026 16:50:13)
+tồn thực | đang giữ | khả dụng
+40 | 1 | 39
+đơn: CONFIRMED | 
+lô | nhiệm vụ | vận đơn: ISSUED | ISSUED | HANDED_OVER;
+biến động tồn của mã hàng kể từ khi tạo đơn (loại | Δ thực | Δ giữ):
+RESERVE | 0 | 10
+DEDUCT | -10 | -10
+
+== Mốc E — ghi khách nhận 7/10  (đơn ur05-20261226-01, 26/12/2026 16:50:43)
+tồn thực | đang giữ | khả dụng
+40 | 1 | 39
+đơn: CONFIRMED | 
+lô | nhiệm vụ | vận đơn: ISSUED | ISSUED | RESULT_RECORDED;
+biến động tồn của mã hàng kể từ khi tạo đơn (loại | Δ thực | Δ giữ):
+RESERVE | 0 | 10
+DEDUCT | -10 | -10
+
+== Mốc F — kho nhận hoàn 1 tốt + 2 hỏng  (đơn ur05-20261226-01, 26/12/2026 16:51:36)
+tồn thực | đang giữ | khả dụng
+41 | 1 | 40
+đơn: CONFIRMED | 
+lô | nhiệm vụ | vận đơn: ISSUED | ISSUED | RESULT_RECORDED;
+biến động tồn của mã hàng kể từ khi tạo đơn (loại | Δ thực | Δ giữ):
+RESERVE | 0 | 10
+DEDUCT | -10 | -10
+RETURN | 1 | 0
+
+== Mốc G — đóng đơn giao thiếu (ngoài kho đã bằng 0, không khai báo mất)  (đơn ur05-20261226-01, 26/12/2026 16:57:15)
+tồn thực | đang giữ | khả dụng
+41 | 1 | 40
+đơn: CONFIRMED | đóng thiếu 2026-12-26 09:51:46.836+00
+lô | nhiệm vụ | vận đơn: ISSUED | ISSUED | RESULT_RECORDED;
+biến động tồn của mã hàng kể từ khi tạo đơn (loại | Δ thực | Δ giữ):
+RESERVE | 0 | 10
+DEDUCT | -10 | -10
+RETURN | 1 | 0
+
+== Đơn 04 — hủy sau khi đã phân công  (đơn ur05-20261226-04, 26/12/2026 19:02:11)
+tồn thực | đang giữ | khả dụng
+16 | 0 | 16
+đơn: CANCELLED | 
+lô | nhiệm vụ | vận đơn: CANCELLED | CANCELLED | -;
+biến động tồn của mã hàng kể từ khi tạo đơn (loại | Δ thực | Δ giữ):
+RESERVE | 0 | 2
+RELEASE | 0 | -2
+RESERVE | 0 | 1
+RELEASE | 0 | -1
+
+== Đơn 05 — báo sai lệch rồi hủy khi đang tạm dừng  (đơn ur05-20261226-05, 26/12/2026 19:02:11)
+tồn thực | đang giữ | khả dụng
+16 | 0 | 16
+đơn: CANCELLED | 
+lô | nhiệm vụ | vận đơn: CANCELLED | CANCELLED | -;
+biến động tồn của mã hàng kể từ khi tạo đơn (loại | Δ thực | Δ giữ):
+RESERVE | 0 | 1
+RELEASE | 0 | -1
+
+== Cuối phiên, đơn ur05-20261226-01: CONFIRMED, đã đóng giao thiếu
+== Cuối phiên, đơn ur05-20261226-02: CONFIRMED, đã đóng giao thiếu
+== Cuối phiên, đơn ur05-20261226-03: CONFIRMED
+== Cuối phiên, đơn ur05-20261226-04: CANCELLED
+== Cuối phiên, đơn ur05-20261226-05: CANCELLED
+
+== Số dư cuối phiên tại kho-hn-01 (mã | tồn thực | đang giữ)
+sp-keyboard-k2 | 32 | 1
+sp-monitor-24 | 10 | 0
+sp-mouse-mx3 | 16 | 0
+ur05-sp | 7 | 0
+
+Ghi chú: mục đơn 04 được chụp sau khi đơn 05 đã tạo, nên hai dòng cuối (RESERVE 1, RELEASE -1) thuộc đơn 05.
+
+== Biến động của đơn 02, sp-keyboard-k2 (giờ | loại | Δ thực | Δ giữ | thực sau | giữ sau)
+16:58:38 | RESERVE | 0 | 10 | 41 | 11
+16:58:55 | DEDUCT | -10 | -10 | 31 | 1
+16:59:02 | RETURN | 1 | 0 | 32 | 1
+
+== Biến động của đơn 03, sp-mouse-mx3 (giờ | loại | Δ thực | Δ giữ | thực sau | giữ sau)
+18:43:14 | RESERVE | 0 | 4 | 20 | 4
+18:44:53 | DEDUCT | -4 | -4 | 16 | 0
+18:45:00 | RETURN | 2 | 0 | 18 | 0
+18:45:06 | RESERVE | 0 | 2 | 18 | 2
+18:46:26 | RELEASE | 0 | -2 | 18 | 0
+18:46:33 | RESERVE | 0 | 2 | 18 | 2
+18:46:53 | DEDUCT | -2 | -2 | 16 | 0

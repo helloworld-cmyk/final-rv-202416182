@@ -1,0 +1,8 @@
+== Trước khi khóa (đăng nhập ur05tk qua API)
+POST /api/auth/login -> 200
+GET /api/auth/me -> 200
+== Sau khi đổi vai trò sang Nhân viên kho và khóa
+GET /api/auth/me bằng phiên cũ -> 401
+POST /api/auth/login -> 401
+== Sau khi mở khóa
+POST /api/auth/login -> 200
