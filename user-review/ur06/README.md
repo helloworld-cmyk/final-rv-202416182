@@ -7,3 +7,5 @@ Tài liệu chính: `ur06.md`.
 - Test Execution Report.
 - Regression Checklist.
 - Phản hồi nhóm phát triển và cải tiến.
+
+Bằng chứng chạy lại lỗi nhóm đã ghi nhận: `minh-chung/canh-bao.log`.

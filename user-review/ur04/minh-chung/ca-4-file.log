@@ -1,0 +1,85 @@
+✔ TC-053/056/057: result is role-scoped and concurrent supplement stays below the per-line ceiling (658.166167ms)
+✔ TC-054/058/059: damaged return does not increase stock and physically reconciled failure can close short (629.514709ms)
+✔ TC-054: mixed-condition return on one line only restores eligible stock (666.25375ms)
+✔ TC-054/055: origin return stays open after supplemental delivery and remains idempotent under concurrent over-return (622.281334ms)
+✔ QD-03: cancel only a held supplement, release once and cancel its task and draft (690.124792ms)
+✔ QD-03/04: handed-over supplement cannot be cancelled, next lot waits for its return (699.22375ms)
+✔ QD-03: handover and cancellation cannot both change inventory (624.770459ms)
+✔ QD-05: close with exact loss evidence after a partial return, reject extra returns (638.605334ms)
+✔ B14 TC-029: 5 đặt, 3 giao, 1 hoàn, 1 mất (599.9075ms)
+✔ B14 TC-029: lọc trước phân trang theo lô, kết quả và ngày Việt Nam (1756.340626ms)
+✔ Lịch sử đơn chỉ nhận page và page_size (301.007208ms)
+✔ UR04-TC-06 nhận hoàn đủ số ngoài kho, gửi lại cùng khóa không cộng lặp (616.067917ms)
+ℹ {"first":201,"retry":201,"sameReceipt":true,"receipts":1,"before":{"quantity":5,"reserved_quantity":0,"version":1},"after":{"quantity":6,"reserved_quantity":0,"version":2},"movements":[{"delta_on_hand":1,"delta_reserved":0}],"line":{"allocation_item_id":"c8e45699-ef65-4488-83a1-7ad3ba89f31e","order_item_id":"9fb5a22b-2127-4c4d-a860-af128bb62d22","product_code":"rc-66edf722","allocated_quantity":3,"delivered_quantity":0,"returned_eligible_quantity":1,"returned_damaged_quantity":2,"returned_total_quantity":3,"return_receipts":[{"return_receipt_id":"ad19a3be-d8eb-4021-ae76-a75003612db0","eligible_quantity":1,"damaged_quantity":2,"damage_reason":"UR04: vỡ bao bì","confirmed_at":"2026-12-26T09:20:00.182Z"}],"warehouse_held_quantity":0,"in_transit_quantity":0,"lost_quantity":0,"outside_warehouse_quantity":0}}
+✔ UR04-TC-07 biên số lượng giao 0, 2, -1, 3 trên lô giao 2 (2321.019418ms)
+ℹ [{"delivered":0,"status":201,"outcome":"FAILED","attempts":1,"stockUnchanged":true,"movements":0,"receipts":0},{"delivered":2,"status":201,"outcome":"DELIVERED","attempts":1,"stockUnchanged":true,"movements":0,"receipts":0},{"delivered":-1,"status":400,"outcome":"VALIDATION_ERROR","attempts":0,"stockUnchanged":true,"movements":0,"receipts":0},{"delivered":3,"status":409,"outcome":"DELIVERY_TOTAL_INCONSISTENT","attempts":0,"stockUnchanged":true,"movements":0,"receipts":0}]
+✔ UR04-TC-08 hàng hỏng bắt buộc có lý do (613.447875ms)
+ℹ {"missing":[400,"VALIDATION_ERROR"],"afterMissing":{"receipts":0,"movements":0,"audit":0,"onHand":6,"outside":1},"blank":[400,"VALIDATION_ERROR"],"afterBlank":{"receipts":0,"movements":0,"audit":0,"onHand":6,"outside":1},"valid":201,"afterValid":{"receipts":1,"movements":0,"audit":1,"onHand":6,"outside":0},"savedReason":["UR04: vỡ bao bì"],"delivered":0,"damaged":1}
+✔ TC-060: lô ISSUED trước nâng cấp có DEDUCT đi bàn giao mà tồn giữ nguyên (723.008292ms)
+✔ TC-050: bàn giao đua hủy cùng đơn chỉ ghi DEDUCT hoặc RELEASE (677.429917ms)
+✔ TC-048: từ chối kiện đủ giữ READY, kiểm thiếu chuyển BLOCKED và tồn giữ nguyên (651.768709ms)
+✔ TC-050: lỗi ghi audit bàn giao hoàn tác DEDUCT và trạng thái (674.897ms)
+✔ TC-035: hai người sửa cùng phiên bản khi có vận đơn nháp, chỉ một người lưu được (625.510001ms)
+✔ TC-035: sửa liên hệ sau khi đối tác từ chối, khóa sau bàn giao thành công (673.841792ms)
+✔ TC-035: sửa liên hệ và bàn giao cùng lúc không thể cùng thành công với dữ liệu cũ (668.382667ms)
+✔ B14 TC-035: lỗi audit hoàn tác sửa đơn và vận đơn nháp (619.367833ms)
+✔ B14 TC-037: 409 giữ nguyên cả hai kho, phân bổ, nhiệm vụ và sổ (711.910292ms)
+✔ B14 TC-028: lỗi ghi đơn hai, SKU dòng ba và hai nháp hợp lệ (345.3375ms)
+✔ B14 NFR-06: kiểm người, giờ và lý do của sáu sự kiện mới (1356.661459ms)
+ℹ ORDER_UPDATED có lý do đúng: 2/2
+ℹ ORDER_CONFIRMED có lý do đúng: 2/2
+ℹ CARRIER_SHIPMENT_HANDED_OVER có lý do đúng: 2/2
+✔ B14 TC-029: hai SKU từ kho đến bàn giao, xem tiến độ không ghi dữ liệu (658.304791ms)
+✔ UR04-TC-05 tổng thực nhận đúng nhưng lệch theo từng dòng (606.775834ms)
+ℹ {"planned":[4,2],"actual":[5,1],"directHandover":[409,"HANDOVER_QUANTITY_MISMATCH"],"afterDirect":"DRAFT","rejection":[200,"DRAFT"],"task":"BLOCKED","stockBefore":{"quantity":10,"reserved_quantity":4,"version":2},"stockAfter":{"quantity":10,"reserved_quantity":4,"version":2},"deduct":0,"returns":0,"audit":1}
+✔ TC-025/026/030/031/032/033: kiểm tra chỉ đọc, trọn đơn tại một kho và khóa snapshot (378.821958ms)
+✔ TC-031: điều phối viên chọn kho thứ hai đủ hàng, bỏ qua kho ngừng hoạt động (303.910167ms)
+✔ TC-034: hai đơn tranh tồn và lỗi ghi audit rollback xác nhận, lô, tác vụ và sổ tồn (596.478625ms)
+✔ TC-005/006/007/029/036/037/038: truy cập theo nhiệm vụ, phân bổ lại và hủy đồng bộ (768.261001ms)
+✔ TC-060: p95 đánh giá khả năng đáp ứng trên 12 kho và 24 dòng hàng (590.541751ms)
+ℹ availability HTTP p95=11.6ms (30 requests, 12 fixture warehouses × 24 items)
+✔ TC-035 QD-01: cho phép sửa liên hệ khi lập và hủy vận đơn nháp (370.848084ms)
+✔ TC-V2-02: GET /api/orders/suggest-code kiểm quyền, giữ mã nhập tay trong DB và tăng tuần tự theo ngày VN (545.327251ms)
+✔ UR04-TC-01 xác nhận đơn khi tồn khả dụng đúng bằng nhu cầu (293.813333ms)
+ℹ {"availability":{"warehouse_id":"608c1a66-18b4-4244-bc98-b3a8b77a2745","warehouse_code":"ur04-cfd1ca5e","warehouse_name":"Kho UR04","status":"ENOUGH","items":[{"product_code":"ur04-43be7fad","product_name":"SKU UR04","unit":"cai","required_quantity":5,"available_quantity":5,"shortage_quantity":0,"status":"ENOUGH"}]},"before":{"quantity":9,"reserved_quantity":4,"version":2},"after":{"quantity":9,"reserved_quantity":9,"version":3},"order":"CONFIRMED","allocations":1,"tasks":["PENDING"],"reserve":[5],"deduct":0,"audit":1}
+✔ UR04-TC-02 đơn nhiều dòng thiếu một SKU thì không giữ dòng nào (285.210583ms)
+ℹ {"availability":{"warehouse_id":"e0e41955-93cd-4df6-9e03-0f73bd048cef","warehouse_code":"ur04-3c3efff3","warehouse_name":"Kho UR04","status":"SHORTAGE","items":[{"product_code":"ur04-34559a00","product_name":"SKU UR04","unit":"cai","required_quantity":3,"available_quantity":5,"shortage_quantity":0,"status":"ENOUGH"},{"product_code":"ur04-92cb0299","product_name":"SKU UR04","unit":"cai","required_quantity":3,"available_quantity":2,"shortage_quantity":1,"status":"SHORTAGE"}]},"confirm":[409,"INSUFFICIENT_AVAILABLE_STOCK"],"order":"DRAFT","allocations":0,"afterA":{"quantity":5,"reserved_quantity":0,"version":1},"afterB":{"quantity":2,"reserved_quantity":0,"version":1},"reserve":0,"audit":0}
+✔ TC-039: gán, chuyển và gỡ kho có nhật ký, từ chối kho ngừng hoạt động (627.776292ms)
+✔ TC-035: sau xác nhận, khóa dòng hàng và từ chối sửa lẫn liên hệ với số lượng (299.601375ms)
+✔ TC-040..043: chặn chuyển kho khi còn việc, xử lý sai lệch và bàn giao nhiệm vụ (1457.945501ms)
+✔ TC-046, TC-042: sửa, hủy nháp giữ nguyên số dư và khóa thao tác sau bàn giao (1307.990709ms)
+✔ TC-002, TC-004: từ chối đăng nhập đồng nhất và chặn ghi với phiên không hợp lệ (1551.044543ms)
+✔ UR04-TC-03 nhân viên cùng kho không được giao thì không thao tác được task qua API (838.281582ms)
+ℹ {"start":[404,"TASK_NOT_FOUND"],"ready":[404,"TASK_NOT_FOUND"],"task":"ASSIGNED","assigneeIsA":true,"stock":{"quantity":10,"reserved_quantity":4,"version":2},"countsBefore":{"movements":1,"audit":1},"countsAfter":{"movements":1,"audit":1},"controlStartByA":200}
+✖ UR04-TC-04 sai lệch chưa xử lý thì task vẫn BLOCKED (839.557292ms)
+ℹ {"afterReport":"BLOCKED","readyWhileBlocked":[409,"TASK_STATE_CONFLICT"],"resumeWithoutFix":[200,null],"taskAfterResume":"ASSIGNED","stockBefore":{"quantity":10,"reserved_quantity":4,"version":2},"stockAfter":{"quantity":10,"reserved_quantity":4,"version":2}}
+ℹ tests 43
+ℹ suites 0
+ℹ pass 42
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 31712.438472
+
+✖ failing tests:
+
+test at test/sprint3-task-lifecycle.integration.test.cjs:402:1
+✖ UR04-TC-04 sai lệch chưa xử lý thì task vẫn BLOCKED (839.557292ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'ASSIGNED'
+  - 'BLOCKED'
+  
+      at TestContext.<anonymous> (/app/backend/test/sprint3-task-lifecycle.integration.test.cjs:416:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'ASSIGNED',
+    expected: 'BLOCKED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

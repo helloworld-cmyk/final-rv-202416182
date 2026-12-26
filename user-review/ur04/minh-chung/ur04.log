@@ -1,0 +1,46 @@
+✔ UR04-TC-06 nhận hoàn đủ số ngoài kho, gửi lại cùng khóa không cộng lặp (808.210626ms)
+ℹ {"first":201,"retry":201,"sameReceipt":true,"receipts":1,"before":{"quantity":5,"reserved_quantity":0,"version":1},"after":{"quantity":6,"reserved_quantity":0,"version":2},"movements":[{"delta_on_hand":1,"delta_reserved":0}],"line":{"allocation_item_id":"5e84518f-ecc3-48e4-9dad-4a6f43933b91","order_item_id":"2736283b-36f4-4638-aeb3-770ed38dc4e6","product_code":"rc-d7c6f378","allocated_quantity":3,"delivered_quantity":0,"returned_eligible_quantity":1,"returned_damaged_quantity":2,"returned_total_quantity":3,"return_receipts":[{"return_receipt_id":"10e4822f-f8bd-4873-a364-9831d4417565","eligible_quantity":1,"damaged_quantity":2,"damage_reason":"UR04: vỡ bao bì","confirmed_at":"2026-12-26T09:19:44.499Z"}],"warehouse_held_quantity":0,"in_transit_quantity":0,"lost_quantity":0,"outside_warehouse_quantity":0}}
+✔ UR04-TC-07 biên số lượng giao 0, 2, -1, 3 trên lô giao 2 (2714.036709ms)
+ℹ [{"delivered":0,"status":201,"outcome":"FAILED","attempts":1,"stockUnchanged":true,"movements":0,"receipts":0},{"delivered":2,"status":201,"outcome":"DELIVERED","attempts":1,"stockUnchanged":true,"movements":0,"receipts":0},{"delivered":-1,"status":400,"outcome":"VALIDATION_ERROR","attempts":0,"stockUnchanged":true,"movements":0,"receipts":0},{"delivered":3,"status":409,"outcome":"DELIVERY_TOTAL_INCONSISTENT","attempts":0,"stockUnchanged":true,"movements":0,"receipts":0}]
+✔ UR04-TC-08 hàng hỏng bắt buộc có lý do (662.915458ms)
+ℹ {"missing":[400,"VALIDATION_ERROR"],"afterMissing":{"receipts":0,"movements":0,"audit":0,"onHand":6,"outside":1},"blank":[400,"VALIDATION_ERROR"],"afterBlank":{"receipts":0,"movements":0,"audit":0,"onHand":6,"outside":1},"valid":201,"afterValid":{"receipts":1,"movements":0,"audit":1,"onHand":6,"outside":0},"savedReason":["UR04: vỡ bao bì"],"delivered":0,"damaged":1}
+✔ UR04-TC-05 tổng thực nhận đúng nhưng lệch theo từng dòng (866.983375ms)
+ℹ {"planned":[4,2],"actual":[5,1],"directHandover":[409,"HANDOVER_QUANTITY_MISMATCH"],"afterDirect":"DRAFT","rejection":[200,"DRAFT"],"task":"BLOCKED","stockBefore":{"quantity":10,"reserved_quantity":4,"version":2},"stockAfter":{"quantity":10,"reserved_quantity":4,"version":2},"deduct":0,"returns":0,"audit":1}
+✔ UR04-TC-01 xác nhận đơn khi tồn khả dụng đúng bằng nhu cầu (392.088417ms)
+ℹ {"availability":{"warehouse_id":"fc885b36-d56b-40d9-ada7-c967d57b97ca","warehouse_code":"ur04-c6af5ba8","warehouse_name":"Kho UR04","status":"ENOUGH","items":[{"product_code":"ur04-36f2b8ce","product_name":"SKU UR04","unit":"cai","required_quantity":5,"available_quantity":5,"shortage_quantity":0,"status":"ENOUGH"}]},"before":{"quantity":9,"reserved_quantity":4,"version":2},"after":{"quantity":9,"reserved_quantity":9,"version":3},"order":"CONFIRMED","allocations":1,"tasks":["PENDING"],"reserve":[5],"deduct":0,"audit":1}
+✔ UR04-TC-02 đơn nhiều dòng thiếu một SKU thì không giữ dòng nào (317.41175ms)
+ℹ {"availability":{"warehouse_id":"2326287b-d1b1-4f79-a1de-7769d1be6f09","warehouse_code":"ur04-a80aecdc","warehouse_name":"Kho UR04","status":"SHORTAGE","items":[{"product_code":"ur04-46eddd96","product_name":"SKU UR04","unit":"cai","required_quantity":3,"available_quantity":5,"shortage_quantity":0,"status":"ENOUGH"},{"product_code":"ur04-b1df41b1","product_name":"SKU UR04","unit":"cai","required_quantity":3,"available_quantity":2,"shortage_quantity":1,"status":"SHORTAGE"}]},"confirm":[409,"INSUFFICIENT_AVAILABLE_STOCK"],"order":"DRAFT","allocations":0,"afterA":{"quantity":5,"reserved_quantity":0,"version":1},"afterB":{"quantity":2,"reserved_quantity":0,"version":1},"reserve":0,"audit":0}
+✔ UR04-TC-03 nhân viên cùng kho không được giao thì không thao tác được task qua API (1040.006334ms)
+ℹ {"start":[404,"TASK_NOT_FOUND"],"ready":[404,"TASK_NOT_FOUND"],"task":"ASSIGNED","assigneeIsA":true,"stock":{"quantity":10,"reserved_quantity":4,"version":2},"countsBefore":{"movements":1,"audit":1},"countsAfter":{"movements":1,"audit":1},"controlStartByA":200}
+✖ UR04-TC-04 sai lệch chưa xử lý thì task vẫn BLOCKED (901.710959ms)
+ℹ {"afterReport":"BLOCKED","readyWhileBlocked":[409,"TASK_STATE_CONFLICT"],"resumeWithoutFix":[200,null],"taskAfterResume":"ASSIGNED","stockBefore":{"quantity":10,"reserved_quantity":4,"version":2},"stockAfter":{"quantity":10,"reserved_quantity":4,"version":2}}
+ℹ tests 8
+ℹ suites 0
+ℹ pass 7
+ℹ fail 1
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 7919.992545
+
+✖ failing tests:
+
+test at test/sprint3-task-lifecycle.integration.test.cjs:402:1
+✖ UR04-TC-04 sai lệch chưa xử lý thì task vẫn BLOCKED (901.710959ms)
+  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:
+  + actual - expected
+  
+  + 'ASSIGNED'
+  - 'BLOCKED'
+  
+      at TestContext.<anonymous> (/app/backend/test/sprint3-task-lifecycle.integration.test.cjs:416:10)
+      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)
+      at async Test.run (node:internal/test_runner/test:1409:7)
+      at async Test.processPendingSubtests (node:internal/test_runner/test:974:7) {
+    generatedMessage: true,
+    code: 'ERR_ASSERTION',
+    actual: 'ASSIGNED',
+    expected: 'BLOCKED',
+    operator: 'strictEqual',
+    diff: 'simple'
+  }

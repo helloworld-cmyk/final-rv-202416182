@@ -1,0 +1,12 @@
+✔ alert inbox exposes only the read-only Coordinator alert feed (757.236209ms)
+✔ CLOSED_SHORT không sinh ORDER_DELIVERY_OVERDUE, tự đóng cảnh báo đã mở và đơn quá hạn thực vẫn cảnh báo (948.77075ms)
+✔ DELIVERY_FAILED_OR_PARTIAL bám carrier_shipments: cảnh báo PARTIAL/FAILED, không cảnh báo FULL và tự đóng khi CLOSED_SHORT hoặc giao bù đủ (816.120584ms)
+✔ TRANSPORT_DATA_MISSING không báo động giả thiếu khối lượng tùy chọn ở Sprint 3 và tự đóng cảnh báo tồn dư cũ (593.858626ms)
+ℹ tests 4
+ℹ suites 0
+ℹ pass 4
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 3252.950543
