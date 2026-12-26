@@ -1,0 +1,42 @@
+# Q1 (ứng viên 05)
+# Candidate 05 - a draft edit can clear the recipient phone required at creation
+# Env: http://localhost:5173, 26/12/2026. API bodies are copied from what was observed during the run; DB = read-only SELECT, session timezone Asia/Ho_Chi_Minh, taken at the end of the run.
+
+## UI edit of draft ur06-05 with the phone field emptied
+REQUEST  PATCH /api/orders/eb97994d-1f6d-4a37-9122-bdbfdd604900
+BODY     {"reason":"ur06 xóa số điện thoại","delivery_address":"UR06 số 1 Đại Cồ Việt, Hà Nội","recipient_phone":null,"order_code":"ur06-05","recipient_name":"UR06 Người nhận","expected_delivery_at":null,"items":[{"product_id":"8fb2b08c-5487-4298-9720-db88589954de","quantity":1,"unit_price_vnd":"1000"}],"expected_version":1}
+STATUS   200
+RESPONSE (body not captured)
+NOTE     Đã lưu thay đổi đơn hàng. Kết quả kiểm tra khả năng đáp ứng cũ đã được xóa để tính lại. | phone input required attribute=False
+
+## UI confirm
+REQUEST  POST /api/orders/eb97994d-1f6d-4a37-9122-bdbfdd604900/confirm
+BODY     (not captured)
+STATUS   200
+RESPONSE {"status": "CONFIRMED"}
+NOTE     Đã xác nhận đơn, giữ đủ hàng tại kho đã chọn và tạo nhiệm vụ soạn.
+
+## API: creating without phone is rejected (the create path requires it)
+REQUEST  POST /api/orders
+BODY     {"order_code": "ur06-05x", "recipient_name": "UR06", "delivery_address": "UR06", "items": [{"product_id": "8fb2b08c-5487-4298-9720-db88589954de", "quantity": 1}]}
+STATUS   422
+RESPONSE {"code":"VALIDATION_FAILED","message":"Dữ liệu tạo đơn hàng không hợp lệ.","details":[{"field":"recipient_phone","reason":"required"}]}
+
+## DB
+SQL> select order_code, source, status, recipient_phone, version from orders where recipient_phone is null order by order_code
+    order_code    |   source   |  status   | recipient_phone | version 
+------------------+------------+-----------+-----------------+---------
+ ur05-20261226-02 | CSV_IMPORT | CONFIRMED |                 |       3
+ ur05-20261226-03 | CSV_IMPORT | CONFIRMED |                 |       5
+ ur06-05          | MANUAL     | CONFIRMED |                 |       3
+(3 rows)
+
+SQL> select action, before_state->>'recipient_phone' as before_phone, after_state->>'recipient_phone' as after_phone, reason, created_at from audit_logs where entity_id::text='eb97994d-1f6d-4a37-9122-bdbfdd604900' order by created_at
+       action        | before_phone | after_phone |                                  reason                                  |         created_at         
+---------------------+--------------+-------------+--------------------------------------------------------------------------+----------------------------
+ ORDER_CREATED       |              | 0900000006  |                                                                          | 2026-12-26 19:49:03.678+07
+ ORDER_UPDATED       | 0900000006   |             | ur06 xóa số điện thoại                                                   | 2026-12-26 19:49:04.988+07
+ ALLOCATION_RESERVED |              |             | Xác nhận đơn và giữ hàng                                                 | 2026-12-26 19:49:05.806+07
+ ORDER_CONFIRMED     |              |             | Kho 902f2e53-c013-41c7-bced-d13e758045ae đã giữ đủ hàng cho toàn bộ đơn. | 2026-12-26 19:49:05.809+07
+(4 rows)
+

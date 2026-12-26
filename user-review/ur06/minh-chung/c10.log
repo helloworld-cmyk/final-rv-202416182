@@ -1,0 +1,51 @@
+# C10 (ứng viên 07)
+# Candidate 07 - no warning when deactivating a product whose goods are still out with the carrier
+# Env: http://localhost:5173, 26/12/2026. API bodies are copied from what was observed during the run; DB = read-only SELECT, session timezone Asia/Ho_Chi_Minh, taken at the end of the run.
+
+## setup ur06-07 (done with UI clicks on /orders, /fulfillment, /transport; request bodies not captured)
+create=201 confirm=200 assign/start/ready=[200, 200, 200] shipment=[201, 'DEMO-20261226-5AE85A1A696D'] handover=200 (no delivery result recorded)
+
+## UI deactivate ur06-sp-b (stock 0, reserved 0, goods out with carrier): no dialog
+REQUEST  PATCH /api/products/f89cc2b4-e5e3-4a8f-982c-c977c3f59451
+BODY     {"active":false}
+STATUS   200
+RESPONSE {"id":"f89cc2b4-e5e3-4a8f-982c-c977c3f59451","product_code":"ur06-sp-b","name":"UR06 Sản phẩm B (bàn giao hết)","unit":"cai","current_unit_price_vnd":"1000","unit_weight_kg":"1","active":false,"created_at":"2026-12-26T12:40:08.930Z","updated_at":"2026-12-26T12:52:40.670Z"}
+NOTE     dialogs=[] notice=Đã ngừng kinh doanh sản phẩm.
+
+## Control: UI deactivate ur06-sp-c (stock 10): warning dialog
+dialog: [{"type": "confirm", "message": "Sản phẩm còn tồn kho hoặc tồn giữ. Cần xác nhận cảnh báo trước khi thay đổi.\n\nHệ thống giữ nguyên số lượng tồn và snapshot đơn hàng. Tiếp tục?"}]
+REQUEST  PATCH /api/products/9e10e12b-7ab4-42b4-b702-0245f89849c1
+BODY     {"active":false}
+STATUS   409
+RESPONSE {"code":"CATALOG_CONFIRMATION_REQUIRED","message":"Sản phẩm còn tồn kho hoặc tồn giữ. Cần xác nhận cảnh báo trước khi thay đổi.","details":[{"field":"acknowledge_warnings","reason":"deactivate_with_stock"}]}
+REQUEST  PATCH /api/products/9e10e12b-7ab4-42b4-b702-0245f89849c1
+BODY     {"active":false,"acknowledge_warnings":true}
+STATUS   200
+RESPONSE {"id":"9e10e12b-7ab4-42b4-b702-0245f89849c1","product_code":"ur06-sp-c","name":"UR06 Sản phẩm C (ngừng khi có đơn nháp)","unit":"cai","current_unit_price_vnd":"1000","unit_weight_kg":"1","active":false,"created_at":"2026-12-26T12:40:09.771Z","updated_at":"2026-12-26T12:52:58.858Z"}
+
+## DB
+SQL> select p.product_code, p.active, i.quantity, i.reserved_quantity from products p join inventories i on i.product_id=p.id join warehouses w on w.id=i.warehouse_id and w.warehouse_code='kho-hn-01' where p.product_code in ('ur06-sp-b','ur06-sp-c') order by 1
+ product_code | active | quantity | reserved_quantity 
+--------------+--------+----------+-------------------
+ ur06-sp-b    | f      |        0 |                 0
+ ur06-sp-c    | f      |       10 |                 0
+(2 rows)
+
+SQL> select order_code, status, expected_delivery_at, confirmed_at, cancelled_at, recipient_phone, version from orders where order_code in ('ur06-07') order by order_code
+ order_code |  status   | expected_delivery_at |        confirmed_at        | cancelled_at | recipient_phone | version 
+------------+-----------+----------------------+----------------------------+--------------+-----------------+---------
+ ur06-07    | CONFIRMED |                      | 2026-12-26 19:52:08.511+07 |              | 0900000006      |       2
+(1 row)
+
+SQL> select o.order_code, a.generation, a.status as allocation, a.created_at as alloc_created, (select sum(quantity) from allocation_items ai where ai.allocation_id=a.id) as qty, t.status as task, s.tracking_code, s.status as shipment, s.handover_due_at from orders o left join allocations a on a.order_id=o.id left join warehouse_tasks t on t.allocation_id=a.id left join carrier_shipments s on s.allocation_id=a.id where o.order_code in ('ur06-07') order by o.order_code, a.created_at
+ order_code | generation | allocation |       alloc_created        | qty |  task  |       tracking_code        |  shipment   |    handover_due_at     
+------------+------------+------------+----------------------------+-----+--------+----------------------------+-------------+------------------------
+ ur06-07    |          1 | ISSUED     | 2026-12-26 19:52:08.505+07 |   5 | ISSUED | DEMO-20261226-5AE85A1A696D | HANDED_OVER | 2026-12-26 23:00:00+07
+(1 row)
+
+SQL> select count(*) as delivery_results from delivery_attempts d join allocations a on a.id=d.allocation_id where a.order_id='99428dcf-809c-4cc0-9d07-ef13b91f8e2c'
+ delivery_results 
+------------------
+                0
+(1 row)
+

@@ -1,0 +1,26 @@
+# C09 (ứng viên 06)
+# Candidate 06 - inactive product without a stock record cannot be picked for stock count
+# Env: http://localhost:5173, 26/12/2026. API bodies are copied from what was observed during the run; DB = read-only SELECT, session timezone Asia/Ho_Chi_Minh, taken at the end of the run.
+
+## UI /inventory, kho-hn-01, options of "Sản phẩm cần cập nhật" (before)
+["Chọn sản phẩm", "sp-keyboard-k2 · Bàn phím cơ Keychron K2", "sp-monitor-24 · Màn hình mẫu 24 inch", "sp-mouse-mx3 · Chuột không dây Logitech MX Master 3", "ur05-sp · UR05 Sản phẩm thử (đã sửa)", "ur06-sp-a · UR06 Sản phẩm A", "ur06-sp-b · UR06 Sản phẩm B (bàn giao hết)", "ur06-sp-c · UR06 Sản phẩm C (ngừng khi có đơn nháp)"]
+table pager: Trang 1/1; observed 19:51:29 26/12/2026 (+07)
+Missing: ur06-sp-d (inactive, no record) and sp-headset-legacy (inactive, no record).
+
+## API cross-check: the API does allow the initial count
+REQUEST  PUT /api/warehouses/902f2e53-c013-41c7-bced-d13e758045ae/inventory/7cbe256f-7c82-4065-93ec-48c7ba2b9890
+BODY     {"quantity": 3, "expected_version": 0, "reason": "ur06 kiểm API: khởi tạo tồn cho sản phẩm ngừng"}
+STATUS   200
+RESPONSE {"id":"2617ca75-f108-4dd7-94a2-0a09c0e5e56b","warehouse_id":"902f2e53-c013-41c7-bced-d13e758045ae","product_id":"7cbe256f-7c82-4065-93ec-48c7ba2b9890","product_code":"ur06-sp-d","product_name":"UR06 Sản phẩm D (chưa có tồn kho)","unit":"cai","quantity":3,"reserved_quantity":0,"available_quantity":3,"version":1,"updated_by":"b150ce08-80bb-489a-8512-3584b97af20f","updated_at":"2026-12-26T12:58:21.60
+
+## options after a record exists
+["Chọn sản phẩm", "sp-keyboard-k2 · Bàn phím cơ Keychron K2", "sp-monitor-24 · Màn hình mẫu 24 inch", "sp-mouse-mx3 · Chuột không dây Logitech MX Master 3", "ur05-sp · UR05 Sản phẩm thử (đã sửa)", "ur06-sp-a · UR06 Sản phẩm A", "ur06-sp-b · UR06 Sản phẩm B (bàn giao hết)", "ur06-sp-c · UR06 Sản phẩm C (ngừng khi có đơn nháp)", "ur06-sp-d · UR06 Sản phẩm D (chưa có tồn kho)"]
+
+## DB (ur06-sp-d row was created by the API call above, see created_at)
+SQL> select p.product_code, p.active, i.quantity, i.reserved_quantity, i.version, i.created_at from products p left join inventories i on i.product_id=p.id and i.warehouse_id=(select id from warehouses where warehouse_code='kho-hn-01') where p.product_code in ('ur06-sp-d','sp-headset-legacy') order by 1
+   product_code    | active | quantity | reserved_quantity | version |         created_at         
+-------------------+--------+----------+-------------------+---------+----------------------------
+ sp-headset-legacy | f      |          |                   |         | 
+ ur06-sp-d         | f      |        3 |                 0 |       1 | 2026-12-26 19:58:21.604+07
+(2 rows)
+

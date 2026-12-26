@@ -1,0 +1,78 @@
+# C07 (ứng viên 03)
+# Candidate 03 - deactivated product/warehouse cannot be reactivated in the UI
+# Env: http://localhost:5173, 26/12/2026. API bodies are copied from what was observed during the run; DB = read-only SELECT, session timezone Asia/Ho_Chi_Minh, taken at the end of the run.
+
+## UI one click "Vô hiệu hóa" on product ur06-sp-d (no stock): no dialog
+REQUEST  PATCH /api/products/7cbe256f-7c82-4065-93ec-48c7ba2b9890
+BODY     {"active":false}
+STATUS   200
+RESPONSE {"id":"7cbe256f-7c82-4065-93ec-48c7ba2b9890","product_code":"ur06-sp-d","name":"UR06 Sản phẩm D (chưa có tồn kho)","unit":"cai","current_unit_price_vnd":"1000","unit_weight_kg":"1","active":false,"created_at":"2026-12-26T12:40:10.541Z","updated_at":"2026-12-26T12:50:17.239Z"}
+NOTE     dialogs=[]; row after: ur06-sp-d	UR06 Sản phẩm D (chưa có tồn kho)	cái	1.000 ₫	Ngừng kinh doanh	Sửa
+
+## UI one click "Vô hiệu hóa" on warehouse ur06-kho (empty): no dialog
+REQUEST  PATCH /api/warehouses/21b9e30a-2531-48b0-a6d9-e1ff7c380f73
+BODY     {"active":false}
+STATUS   200
+RESPONSE {"id":"21b9e30a-2531-48b0-a6d9-e1ff7c380f73","warehouse_code":"ur06-kho","name":"UR06 Kho thử","address":"UR06 địa chỉ kho","active":false,"created_at":"2026-12-26T12:50:54.647Z","updated_at":"2026-12-26T12:50:55.314Z"}
+NOTE     dialogs=[]
+
+## API cross-check: reactivation is supported by the API (only the UI lacks it); deactivated again afterwards
+REQUEST  PATCH /api/warehouses/21b9e30a-2531-48b0-a6d9-e1ff7c380f73
+BODY     {"active": true}
+STATUS   200
+RESPONSE {"id":"21b9e30a-2531-48b0-a6d9-e1ff7c380f73","warehouse_code":"ur06-kho","name":"UR06 Kho thử","address":"UR06 địa chỉ kho","active":true,"created_at":"2026-12-26T12:50:54.647Z","updated_at":"2026-12-26T12:58:21.623Z"}
+REQUEST  PATCH /api/warehouses/21b9e30a-2531-48b0-a6d9-e1ff7c380f73
+BODY     {"active": false}
+STATUS   200
+RESPONSE {"id":"21b9e30a-2531-48b0-a6d9-e1ff7c380f73","warehouse_code":"ur06-kho","name":"UR06 Kho thử","address":"UR06 địa chỉ kho","active":false,"created_at":"2026-12-26T12:50:54.647Z","updated_at":"2026-12-26T12:58:21.643Z"}
+REQUEST  PATCH /api/products/7cbe256f-7c82-4065-93ec-48c7ba2b9890
+BODY     {"active": true}
+STATUS   200
+RESPONSE {"id":"7cbe256f-7c82-4065-93ec-48c7ba2b9890","product_code":"ur06-sp-d","name":"UR06 Sản phẩm D (chưa có tồn kho)","unit":"cai","current_unit_price_vnd":"1000","unit_weight_kg":"1","active":true,"created_at":"2026-12-26T12:40:10.541Z","updated_at":"2026-12-26T12:58:21.652Z"}
+REQUEST  PATCH /api/products/7cbe256f-7c82-4065-93ec-48c7ba2b9890
+BODY     {"active": false, "acknowledge_warnings": true}
+STATUS   200
+RESPONSE {"id":"7cbe256f-7c82-4065-93ec-48c7ba2b9890","product_code":"ur06-sp-d","name":"UR06 Sản phẩm D (chưa có tồn kho)","unit":"cai","current_unit_price_vnd":"1000","unit_weight_kg":"1","active":false,"created_at":"2026-12-26T12:40:10.541Z","updated_at":"2026-12-26T12:58:21.666Z"}
+
+## Warehouse WITH stock: a confirm dialog does appear (API reactivate + 1 unit of ur06-sp-a added, then UI click)
+dialog: [{"type": "confirm", "message": "Kho còn tồn hoặc nghiệp vụ đang xử lý. Cần xác nhận cảnh báo trước khi ngừng hoạt động.\n\nCác nghiệp vụ cũ vẫn được tiếp tục xử lý. Tiếp tục?"}]
+REQUEST  PATCH /api/warehouses/21b9e30a-2531-48b0-a6d9-e1ff7c380f73
+BODY     {"active":false}
+STATUS   409
+RESPONSE {"code":"CATALOG_CONFIRMATION_REQUIRED","message":"Kho còn tồn hoặc nghiệp vụ đang xử lý. Cần xác nhận cảnh báo trước khi ngừng hoạt động.","details":[{"field":"acknowledge_warnings","reason":"deactivate_with_stock_or_open_work"}]}
+REQUEST  PATCH /api/warehouses/21b9e30a-2531-48b0-a6d9-e1ff7c380f73
+BODY     {"active":false,"acknowledge_warnings":true}
+STATUS   200
+RESPONSE {"id":"21b9e30a-2531-48b0-a6d9-e1ff7c380f73","warehouse_code":"ur06-kho","name":"UR06 Kho thử","address":"UR06 địa chỉ kho","active":false,"created_at":"2026-12-26T12:50:54.647Z","updated_at":"2026-12-26T13:06:01.969Z"}
+
+## DB
+SQL> select product_code, active, updated_at from products where product_code like 'ur06-%' order by 1
+ product_code | active |         updated_at         
+--------------+--------+----------------------------
+ ur06-sp-a    | t      | 2026-12-26 19:40:08.246+07
+ ur06-sp-b    | f      | 2026-12-26 19:52:40.67+07
+ ur06-sp-c    | f      | 2026-12-26 19:52:58.858+07
+ ur06-sp-d    | f      | 2026-12-26 19:58:21.666+07
+(4 rows)
+
+SQL> select warehouse_code, active, updated_at from warehouses where warehouse_code='ur06-kho'
+ warehouse_code | active |         updated_at         
+----------------+--------+----------------------------
+ ur06-kho       | f      | 2026-12-26 20:06:01.969+07
+(1 row)
+
+SQL> select action, entity_type, before_state->>'active' as before_active, after_state->>'active' as after_active, created_at from audit_logs where entity_id::text in ('7cbe256f-7c82-4065-93ec-48c7ba2b9890','21b9e30a-2531-48b0-a6d9-e1ff7c380f73') order by created_at
+      action       | entity_type | before_active | after_active |         created_at         
+-------------------+-------------+---------------+--------------+----------------------------
+ PRODUCT_CREATED   | PRODUCT     |               | true         | 2026-12-26 19:40:10.542+07
+ PRODUCT_UPDATED   | PRODUCT     | true          | false        | 2026-12-26 19:50:17.241+07
+ WAREHOUSE_CREATED | WAREHOUSE   |               | true         | 2026-12-26 19:50:54.648+07
+ WAREHOUSE_UPDATED | WAREHOUSE   | true          | false        | 2026-12-26 19:50:55.316+07
+ WAREHOUSE_UPDATED | WAREHOUSE   | false         | true         | 2026-12-26 19:58:21.625+07
+ WAREHOUSE_UPDATED | WAREHOUSE   | true          | false        | 2026-12-26 19:58:21.643+07
+ PRODUCT_UPDATED   | PRODUCT     | false         | true         | 2026-12-26 19:58:21.653+07
+ PRODUCT_UPDATED   | PRODUCT     | true          | false        | 2026-12-26 19:58:21.669+07
+ WAREHOUSE_UPDATED | WAREHOUSE   | false         | true         | 2026-12-26 20:06:00.424+07
+ WAREHOUSE_UPDATED | WAREHOUSE   | true          | false        | 2026-12-26 20:06:01.97+07
+(10 rows)
+

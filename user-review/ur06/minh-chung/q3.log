@@ -1,0 +1,16 @@
+# Q3 (ứng viên 11)
+# Candidate 11 - raw "Invalid time value" when the draft due time is cleared
+# Env: http://localhost:5173, 26/12/2026. API bodies are copied from what was observed during the run; DB = read-only SELECT, session timezone Asia/Ho_Chi_Minh, taken at the end of the run.
+
+## UI: clear "Đổi hạn bàn giao (giờ VN)" on draft DEMO-20261226-57C6E3E040ED, click "Lưu thay đổi nháp"
+banner: Invalid time value
+PATCH requests sent: []
+observed 19:54:24 26/12/2026 (+07)
+
+## DB (unchanged)
+SQL> select tracking_code, status, version, handover_due_at, updated_at, created_at from carrier_shipments where tracking_code='DEMO-20261226-57C6E3E040ED'
+       tracking_code        | status | version |    handover_due_at     |         updated_at         |         created_at         
+----------------------------+--------+---------+------------------------+----------------------------+----------------------------
+ DEMO-20261226-57C6E3E040ED | DRAFT  |       1 | 2026-12-26 22:00:00+07 | 2026-12-26 19:53:57.615+07 | 2026-12-26 19:53:57.615+07
+(1 row)
+

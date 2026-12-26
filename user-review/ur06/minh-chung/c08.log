@@ -1,0 +1,20 @@
+# C08 (ứng viên 04)
+# Candidate 04 - ADMIN cannot edit a carrier name in the UI
+# Env: http://localhost:5173, 26/12/2026. API bodies are copied from what was observed during the run; DB = read-only SELECT, session timezone Asia/Ho_Chi_Minh, taken at the end of the run.
+
+## UI: row UR06-MAIN offers only one button
+buttons=["Ngừng hoạt động"]; inputs after double-clicking the name cell=0
+
+## API cross-check: rename is accepted by the API (name restored right after with the same endpoint)
+REQUEST  PATCH /api/admin/carriers/ed1885cc-dc82-4a5d-afca-88c9deb24e2b
+BODY     {"name": "UR06 Đối tác chính (đổi tên qua API)", "expected_version": 1}
+STATUS   200
+RESPONSE {"id":"ed1885cc-dc82-4a5d-afca-88c9deb24e2b","code":"UR06-MAIN","name":"UR06 Đối tác chính (đổi tên qua API)","active":true,"version":2,"created_at":"2026-12-26T12:43:47.197Z","updated_at":"2026-12-26T12:54:57.174Z"}
+
+## DB
+SQL> select code, name, active, version, updated_at from carriers where code='UR06-MAIN'
+   code    |        name        | active | version |         updated_at         
+-----------+--------------------+--------+---------+----------------------------
+ UR06-MAIN | UR06 Đối tác chính | t      |       3 | 2026-12-26 19:55:24.166+07
+(1 row)
+

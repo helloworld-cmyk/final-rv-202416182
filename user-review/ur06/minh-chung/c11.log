@@ -1,0 +1,28 @@
+# C11 (ứng viên 08)
+# Candidate 08 - availability offers confirmation for a draft with a deactivated product
+# Env: http://localhost:5173, 26/12/2026. API bodies are copied from what was observed during the run; DB = read-only SELECT, session timezone Asia/Ho_Chi_Minh, taken at the end of the run.
+
+## draft ur06-08 (ur06-sp-c x 2) created via UI: POST /api/orders -> 201 (body not captured)
+## then ur06-sp-c deactivated (see b07.log)
+
+## UI "Kiểm tra khả năng đáp ứng"
+REQUEST  GET /api/orders/59b6ecfe-352a-43b6-8f9e-ceda12ed2f79/availability
+BODY     (not captured)
+STATUS   200
+RESPONSE {"can_confirm": true, "warehouses": [["kho-hcm-01", "UNKNOWN"], ["kho-hn-01", "ENOUGH"]]}
+NOTE     summary of the response as captured; status implied by the rendered result
+
+## UI "Xác nhận và giữ hàng"
+REQUEST  POST /api/orders/59b6ecfe-352a-43b6-8f9e-ceda12ed2f79/confirm
+BODY     {"warehouse_id":"902f2e53-c013-41c7-bced-d13e758045ae"}
+STATUS   409
+RESPONSE {"code":"PRODUCT_INACTIVE","message":"Có sản phẩm đã ngừng hoạt động.","details":[]}
+NOTE     on screen: Có sản phẩm đã ngừng hoạt động.
+
+## DB
+SQL> select o.order_code, o.status, p.product_code, p.active, oi.quantity from orders o join order_items oi on oi.order_id=o.id join products p on p.id=oi.product_id where o.order_code='ur06-08'
+ order_code | status | product_code | active | quantity 
+------------+--------+--------------+--------+----------
+ ur06-08    | DRAFT  | ur06-sp-c    | f      |        2
+(1 row)
+

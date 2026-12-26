@@ -1,0 +1,32 @@
+# Q4 (ứng viên 13)
+# Candidate 13 - no place to record counted quantities while picking
+# Env: http://localhost:5173, 26/12/2026. API bodies are copied from what was observed during the run; DB = read-only SELECT, session timezone Asia/Ho_Chi_Minh, taken at the end of the run.
+
+## warehouse01, task of ur06-02b in state "Đang soạn"
+card text:
+kho-hn-01 · Kho Trung tâm Hà Nội
+ur06-02b
+Đang soạn
+ur06-sp-a · UR06 Sản phẩm A: 3 cai
+
+Người phụ trách: warehouse01
+
+Đánh dấu sẵn sàng
+Lý do sai lệch
+Báo sai lệch
+inputs on page: [{"tag": "INPUT", "type": "text", "aria": "Lý do sai lệch kho-hn-01"}]
+
+## UI "Đánh dấu sẵn sàng"
+REQUEST  PATCH /api/fulfillment/tasks/1e266006-cf91-433b-82df-856c90e32b95
+BODY     {"action":"ready"}
+STATUS   200
+RESPONSE {"id":"a2871921-3eab-469b-b4a4-b11a00161954","order_id":"da775c53-5749-41cf-874e-ada4fdd053dd","order_code":"ur06-02b","warehouse_id":"902f2e53-c013-41c7-bced-d13e758045ae","warehouse_code":"kho-hn-01","warehouse_name":"Kho Trung tâm Hà Nội","status":"HELD","generation":1,"items":[{"id":"0fdc643f-d1b6-4e63-a1ba-e75405436f7f","order_item_id":"d3ff5f37-7d92-4fa3-a158-88b7f2f250a0","product_code":"ur06-sp-a","product_name":"UR06 Sản phẩm A","quantity":3,"unit":"cai"}],"task":{"id":"1e266006-cf91-433b-82df-856c90e32b95","status":"READY","assignee_id":"ce56b4ab-43b7-43db-b5c7-bc8878c97600","assigne...(truncated)
+
+## DB: no column holds a counted quantity
+SQL> select table_name, string_agg(column_name, ', ' order by ordinal_position) as columns from information_schema.columns where table_name in ('warehouse_tasks','allocation_items') group by table_name
+    table_name    |                                                                   columns                                                                   
+------------------+---------------------------------------------------------------------------------------------------------------------------------------------
+ allocation_items | id, allocation_id, order_item_id, quantity, created_at
+ warehouse_tasks  | id, allocation_id, status, assignee_id, reason, version, assigned_at, started_at, ready_at, issued_at, cancelled_at, created_at, updated_at
+(2 rows)
+

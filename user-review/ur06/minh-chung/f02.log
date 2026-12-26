@@ -1,0 +1,27 @@
+# F02 (ứng viên 12)
+# Candidate 12 - a shipment cannot be created without a handover due time
+# Env: http://localhost:5173, 26/12/2026. API bodies are copied from what was observed during the run; DB = read-only SELECT, session timezone Asia/Ho_Chi_Minh, taken at the end of the run.
+
+## UI: clear "Hạn bàn giao (giờ Việt Nam)", click "Tạo vận đơn nháp"
+field state: {"required": true, "value": "", "valid": false, "valueMissing": true, "validationMessage": "Vui lòng điền vào trường này."}
+POST requests sent by the UI: []
+
+## API cross-check
+REQUEST  POST /api/carrier-demo/shipments
+BODY     {"allocation_id": "6ba87116-9269-42d8-aa33-46f7f61f28fa", "carrier_id": "ed1885cc-dc82-4a5d-afca-88c9deb24e2b"}
+STATUS   400
+RESPONSE {"code":"VALIDATION_ERROR","message":"handover_due_at phải là ISO-8601 có timezone.","details":[]}
+REQUEST  POST /api/carrier-demo/shipments
+BODY     {"allocation_id": "6ba87116-9269-42d8-aa33-46f7f61f28fa", "carrier_id": "ed1885cc-dc82-4a5d-afca-88c9deb24e2b", "handover_due_at": null}
+STATUS   400
+RESPONSE {"code":"VALIDATION_ERROR","message":"handover_due_at phải là ISO-8601 có timezone.","details":[]}
+observed 19:53:40 26/12/2026 (+07)
+
+## DB
+SQL> select column_name, is_nullable from information_schema.columns where table_name='carrier_shipments' and column_name in ('handover_due_at','delivery_note')
+   column_name   | is_nullable 
+-----------------+-------------
+ handover_due_at | NO
+ delivery_note   | YES
+(2 rows)
+

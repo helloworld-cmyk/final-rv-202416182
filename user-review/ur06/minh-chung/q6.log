@@ -1,0 +1,20 @@
+# Q6 (ứng viên 15)
+# Extra 15 - unit code "cai" shown instead of "cái" on warehouse task and shipment screens
+# Env: http://localhost:5173, 26/12/2026. API bodies are copied from what was observed during the run; DB = read-only SELECT, session timezone Asia/Ho_Chi_Minh, taken at the end of the run.
+
+## /fulfillment (warehouse01) lines on screen
+ur06-sp-b · UR06 Sản phẩm B (bàn giao hết): 5 cai
+ur06-sp-a · UR06 Sản phẩm A: 3 cai
+sp-mouse-mx3 · Chuột không dây Logitech MX Master 3: 2 cai
+sp-mouse-mx3 · Chuột không dây Logitech MX Master 3: 4 cai
+sp-keyboard-k2 · Bàn phím cơ Keychron K2: 10 cai
+sp-keyboard-k2 · Bàn phím cơ Keychron K2: 10 cai
+
+## DB stores the code; /products and /orders translate it, these screens do not
+SQL> select distinct unit from products order by 1
+ unit 
+------
+ cai
+ hop
+(2 rows)
+

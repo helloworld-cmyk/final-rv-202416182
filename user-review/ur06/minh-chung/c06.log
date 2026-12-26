@@ -1,0 +1,124 @@
+# C06 (ứng viên 02)
+# Candidate 02 - after the order deadline neither the original lot nor a supplement lot can get a shipment
+# Env: http://localhost:5173, 26/12/2026. API bodies are copied from what was observed during the run; DB = read-only SELECT, session timezone Asia/Ho_Chi_Minh, taken at the end of the run.
+
+## create + confirm ur06-02a
+REQUEST  POST /api/orders
+BODY     {"order_code":"ur06-02a","recipient_name":"UR06 Người nhận","delivery_address":"UR06 số 1 Đại Cồ Việt, Hà Nội","recipient_phone":"0900000006","expected_delivery_at":"2026-12-26T12:48:00.000Z","items":[{"product_id":"8fb2b08c-5487-4298-9720-db88589954de","quantity":2}]}
+STATUS   201
+RESPONSE {"id": "8f35a264-0a72-4389-95dc-5329ad28dd9d"}
+REQUEST  POST /api/orders/8f35a264-0a72-4389-95dc-5329ad28dd9d/confirm
+BODY     {"warehouse_id":"902f2e53-c013-41c7-bced-d13e758045ae"}
+STATUS   200
+RESPONSE {"status": "CONFIRMED", "expected_delivery_at": "2026-12-26T12:48:00.000Z"}
+
+## create + confirm ur06-02b
+REQUEST  POST /api/orders
+BODY     {"order_code":"ur06-02b","recipient_name":"UR06 Người nhận","delivery_address":"UR06 số 1 Đại Cồ Việt, Hà Nội","recipient_phone":"0900000006","expected_delivery_at":"2026-12-26T12:57:00.000Z","items":[{"product_id":"8fb2b08c-5487-4298-9720-db88589954de","quantity":3}]}
+STATUS   201
+RESPONSE {"id": "da775c53-5749-41cf-874e-ada4fdd053dd"}
+REQUEST  POST /api/orders/da775c53-5749-41cf-874e-ada4fdd053dd/confirm
+BODY     {"warehouse_id":"902f2e53-c013-41c7-bced-d13e758045ae"}
+STATUS   200
+RESPONSE {"status": "CONFIRMED", "expected_delivery_at": "2026-12-26T12:57:00.000Z"}
+
+## ur06-02b: assign (coordinator), start and ready (warehouse01)
+REQUEST  PATCH /api/fulfillment/tasks/1e266006-cf91-433b-82df-856c90e32b95
+BODY     {"action":"assign","assignee_id":"ce56b4ab-43b7-43db-b5c7-bc8878c97600"}
+STATUS   200
+RESPONSE (body not captured)
+REQUEST  PATCH /api/fulfillment/tasks/1e266006-cf91-433b-82df-856c90e32b95
+BODY     {"action":"start"}
+STATUS   200
+RESPONSE (body not captured)
+REQUEST  PATCH /api/fulfillment/tasks/1e266006-cf91-433b-82df-856c90e32b95
+BODY     {"action":"ready"}
+STATUS   200
+RESPONSE {"id":"a2871921-3eab-469b-b4a4-b11a00161954","order_id":"da775c53-5749-41cf-874e-ada4fdd053dd","order_code":"ur06-02b","warehouse_id":"902f2e53-c013-41c7-bced-d13e758045ae","warehouse_code":"kho-hn-01","warehouse_name":"Kho Trung tâm Hà Nội","status":"HELD","generation":1,"items":[{"id":"0fdc643f-d1b6-4e63-a1ba-e75405436f7f","order_item_id":"d3ff5f37-7d92-4fa3-a158-88b7f2f250a0","product_code":"ur...(truncated)
+
+## ur06-02b: shipment before the deadline, handover
+REQUEST  POST /api/carrier-demo/shipments
+BODY     {"allocation_id":"a2871921-3eab-469b-b4a4-b11a00161954","carrier_id":"ed1885cc-dc82-4a5d-afca-88c9deb24e2b","handover_due_at":"2026-12-26T12:52:00.000Z","delivery_note":null}
+STATUS   201
+RESPONSE {"id": "b8c47d19-9c19-47ec-98ab-4a0fbeb1d07e", "tracking_code": "DEMO-20261226-438C258779AD"}
+REQUEST  POST /api/carrier-demo/shipments/b8c47d19-9c19-47ec-98ab-4a0fbeb1d07e/handover
+BODY     {"expected_version":1,"lines":[{"allocation_item_id":"0fdc643f-d1b6-4e63-a1ba-e75405436f7f","actual_quantity":3}],"evidence":"ur06 biên bản BB-02b"}
+STATUS   200
+RESPONSE {"status": "HANDED_OVER"}
+observed 19:44:30 26/12/2026 (+07)
+
+## ur06-02b: partial delivery result, then return receipt
+REQUEST  POST /api/reconciliation/shipments/b8c47d19-9c19-47ec-98ab-4a0fbeb1d07e/results
+BODY     {"lines":[{"allocation_item_id":"0fdc643f-d1b6-4e63-a1ba-e75405436f7f","delivered_quantity":1,"reason":"ur06 khách chỉ nhận 1"}]}
+STATUS   201
+RESPONSE {"delivery_attempt_id":"c6597fb9-e699-4d10-9ead-1e77e09a4706","shipment_status":"RESULT_RECORDED","outcome":"PARTIAL","reported_at":"2026-12-26T12:44:42.062Z","lines":[{"allocation_item_id":"0fdc643f-d1b6-4e63-a1ba-e75405436f7f","delivered_quantity":1,"outcome":"PARTIAL","reason":"ur06 khách chỉ nhận 1"}]}
+REQUEST  POST (return receipt endpoint; path not captured)
+BODY     {"delivery_attempt_id":"c6597fb9-e699-4d10-9ead-1e77e09a4706","lines":[{"allocation_item_id":"0fdc643f-d1b6-4e63-a1ba-e75405436f7f","eligible_quantity":2,"damaged_quantity":0}]}
+STATUS   201
+RESPONSE {"return_receipt_id":"9b92cc02-1816-4b33-b977-671193a7cfcd","allocation_id":"a2871921-3eab-469b-b4a4-b11a00161954","delivery_attempt_id":"c6597fb9-e699-4d10-9ead-1e77e09a4706","warehouse_id":"902f2e53-c013-41c7-bced-d13e758045ae","confirmed_at":"2026-12-26T12:46:09.714Z","lines":[{"allocation_item_id":"0fdc643f-d1b6-4e63-a1ba-e75405436f7f","eligible_quantity":2,"damaged_quantity":0,"damage_reason":null}]}
+
+## lot 1 (ur06-02a, no shipment) after its deadline 19:48
+REQUEST  POST /api/carrier-demo/shipments
+BODY     {"allocation_id":"eb476409-f66a-4ead-a68b-93208fadfb5b","carrier_id":"ed1885cc-dc82-4a5d-afca-88c9deb24e2b","handover_due_at":"2026-12-26T12:55:00.000Z","delivery_note":null}
+STATUS   409
+RESPONSE {"code":"INVALID_HANDOVER_DEADLINE","message":"Hạn bàn giao phải trước hạn giao đủ của đơn hàng.","details":[]}
+NOTE     due 19:55, attempted 19:48:27 26/12/2026 (+07)
+REQUEST  POST /api/carrier-demo/shipments
+BODY     {"allocation_id":"eb476409-f66a-4ead-a68b-93208fadfb5b","carrier_id":"ed1885cc-dc82-4a5d-afca-88c9deb24e2b","handover_due_at":"2026-12-26T12:47:00.000Z","delivery_note":null}
+STATUS   409
+RESPONSE {"code":"HANDOVER_BUSINESS_DATE_PASSED","message":"Hạn bàn giao phải ở tương lai.","details":[]}
+NOTE     due 19:47, attempted 19:48:29 26/12/2026 (+07)
+
+## confirmed order: deadline cannot be changed (API cross-check; the UI edit form has no such field)
+REQUEST  PATCH /api/orders/8f35a264-0a72-4389-95dc-5329ad28dd9d
+BODY     {"reason": "ur06 thử dời hạn đơn đã xác nhận", "expected_delivery_at": "2026-12-31T02:00:00.000Z", "expected_version": 2}
+STATUS   409
+RESPONSE {"code":"ORDER_FULFILLMENT_LOCKED","message":"Sau xác nhận chỉ có thể sửa điện thoại và địa chỉ giao.","details":[]}
+
+## supplement lot created after deadline 19:57
+REQUEST  POST /api/reconciliation/orders/da775c53-5749-41cf-874e-ada4fdd053dd/supplements
+BODY     {"warehouse_id":"902f2e53-c013-41c7-bced-d13e758045ae","lines":[{"order_item_id":"d3ff5f37-7d92-4fa3-a158-88b7f2f250a0","quantity":2}],"reason":"ur06 giao bù sau hạn"}
+STATUS   201
+RESPONSE {"allocation_id":"df2a9878-61b3-448b-8fcc-71d416d2012b","order_id":"da775c53-5749-41cf-874e-ada4fdd053dd","status":"HELD"}
+NOTE     observed 19:57:24 26/12/2026 (+07)
+
+## supplement lot: shipment attempts
+REQUEST  POST /api/carrier-demo/shipments
+BODY     {"allocation_id":"df2a9878-61b3-448b-8fcc-71d416d2012b","carrier_id":"ed1885cc-dc82-4a5d-afca-88c9deb24e2b","handover_due_at":"2026-12-26T13:30:00.000Z","delivery_note":null}
+STATUS   409
+RESPONSE {"code":"INVALID_HANDOVER_DEADLINE","message":"Hạn bàn giao phải trước hạn giao đủ của đơn hàng.","details":[]}
+NOTE     due 20:30, attempted 19:57:40 26/12/2026 (+07)
+REQUEST  POST /api/carrier-demo/shipments
+BODY     {"allocation_id":"df2a9878-61b3-448b-8fcc-71d416d2012b","carrier_id":"ed1885cc-dc82-4a5d-afca-88c9deb24e2b","handover_due_at":"2026-12-26T12:56:00.000Z","delivery_note":null}
+STATUS   409
+RESPONSE {"code":"HANDOVER_BUSINESS_DATE_PASSED","message":"Hạn bàn giao phải ở tương lai.","details":[]}
+NOTE     due 19:56, attempted 19:57:42 26/12/2026 (+07)
+
+## DB
+SQL> select order_code, status, expected_delivery_at, confirmed_at, cancelled_at, recipient_phone, version from orders where order_code in ('ur06-02a','ur06-02b') order by order_code
+ order_code |  status   |  expected_delivery_at  |        confirmed_at        | cancelled_at | recipient_phone | version 
+------------+-----------+------------------------+----------------------------+--------------+-----------------+---------
+ ur06-02a   | CONFIRMED | 2026-12-26 19:48:00+07 | 2026-12-26 19:40:47.093+07 |              | 0900000006      |       2
+ ur06-02b   | CONFIRMED | 2026-12-26 19:57:00+07 | 2026-12-26 19:40:50.075+07 |              | 0900000006      |       3
+(2 rows)
+
+SQL> select o.order_code, a.generation, a.status as allocation, a.created_at as alloc_created, (select sum(quantity) from allocation_items ai where ai.allocation_id=a.id) as qty, t.status as task, s.tracking_code, s.status as shipment, s.handover_due_at from orders o left join allocations a on a.order_id=o.id left join warehouse_tasks t on t.allocation_id=a.id left join carrier_shipments s on s.allocation_id=a.id where o.order_code in ('ur06-02a','ur06-02b') order by o.order_code, a.created_at
+ order_code | generation | allocation |       alloc_created        | qty |  task   |       tracking_code        |    shipment     |    handover_due_at     
+------------+------------+------------+----------------------------+-----+---------+----------------------------+-----------------+------------------------
+ ur06-02a   |          1 | HELD       | 2026-12-26 19:40:47.088+07 |   2 | PENDING |                            |                 | 
+ ur06-02b   |          1 | ISSUED     | 2026-12-26 19:40:50.068+07 |   3 | ISSUED  | DEMO-20261226-438C258779AD | RESULT_RECORDED | 2026-12-26 19:52:00+07
+ ur06-02b   |          2 | HELD       | 2026-12-26 19:57:23.695+07 |   2 | PENDING |                            |                 | 
+(3 rows)
+
+SQL> select d.sequence, d.reported_at, d.carrier_shipment_id is not null as from_shipment from delivery_attempts d join allocations a on a.id=d.allocation_id where a.order_id='da775c53-5749-41cf-874e-ada4fdd053dd'
+ sequence |        reported_at         | from_shipment 
+----------+----------------------------+---------------
+        1 | 2026-12-26 19:44:42.062+07 | t
+(1 row)
+
+SQL> select r.status, r.confirmed_at, l.quantity, l.not_eligible_quantity from return_receipts r join return_receipt_lines l on l.receipt_id=r.id join allocations a on a.id=r.allocation_id where a.order_id='da775c53-5749-41cf-874e-ada4fdd053dd'
+  status   |        confirmed_at        | quantity | not_eligible_quantity 
+-----------+----------------------------+----------+-----------------------
+ CONFIRMED | 2026-12-26 19:46:09.714+07 |        2 |                     0
+(1 row)
+

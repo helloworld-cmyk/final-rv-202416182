@@ -1,0 +1,7 @@
+# Q5 (ứng viên 14)
+# Extra 14 - /transport: shipment list is bottom-aligned beside a tall detail panel
+# Env: http://localhost:5173, 26/12/2026. API bodies are copied from what was observed during the run; DB = read-only SELECT, session timezone Asia/Ho_Chi_Minh, taken at the end of the run.
+
+## measurements at 1440x900 with a DRAFT shipment selected (no API/DB involved)
+{"alignItems": "end", "listTop": 1222.4140625, "listHeight": 611.5625, "detailTop": 722.2265625, "detailHeight": 1111.75}
+CSS: frontend/src/styles.css .ops-grid { align-items: end; }

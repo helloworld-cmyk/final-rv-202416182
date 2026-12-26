@@ -1,0 +1,83 @@
+# C05 (ứng viên 01)
+# Candidate 01 - order with past expected delivery can be confirmed, then cannot be shipped
+# Env: http://localhost:5173, 26/12/2026. API bodies are copied from what was observed during the run; DB = read-only SELECT, session timezone Asia/Ho_Chi_Minh, taken at the end of the run.
+
+## 1. UI create order with past delivery time, then confirm (ur06-01a)
+REQUEST  POST /api/orders
+BODY     {"order_code":"ur06-01a","recipient_name":"UR06 Người nhận","delivery_address":"UR06 số 1 Đại Cồ Việt, Hà Nội","recipient_phone":"0900000006","expected_delivery_at":"2026-12-20T02:00:00.000Z","items":[{"product_id":"8fb2b08c-5487-4298-9720-db88589954de","quantity":2}]}
+STATUS   201
+RESPONSE {"id": "f3de1265-5bd4-4806-9153-76676f84fc64"}
+NOTE     only id captured
+REQUEST  POST /api/orders/f3de1265-5bd4-4806-9153-76676f84fc64/confirm
+BODY     {"warehouse_id":"902f2e53-c013-41c7-bced-d13e758045ae"}
+STATUS   200
+RESPONSE {"status": "CONFIRMED", "expected_delivery_at": "2026-12-20T02:00:00.000Z"}
+NOTE     Đã xác nhận đơn, giữ đủ hàng tại kho đã chọn và tạo nhiệm vụ soạn.
+observed 19:46:49 26/12/2026 (+07)
+
+## 2. UI /transport: create shipment, handover due in the future (26/12 21:00)
+REQUEST  POST /api/carrier-demo/shipments
+BODY     {"allocation_id":"869a1c6e-f121-47d4-96d6-cfce1c72b6d5","carrier_id":"ed1885cc-dc82-4a5d-afca-88c9deb24e2b","handover_due_at":"2026-12-26T14:00:00.000Z","delivery_note":null}
+STATUS   409
+RESPONSE {"code":"INVALID_HANDOVER_DEADLINE","message":"Hạn bàn giao phải trước hạn giao đủ của đơn hàng.","details":[]}
+
+## 3. UI /transport: create shipment, handover due in the past (19/12 09:00)
+REQUEST  POST /api/carrier-demo/shipments
+BODY     {"allocation_id":"869a1c6e-f121-47d4-96d6-cfce1c72b6d5","carrier_id":"ed1885cc-dc82-4a5d-afca-88c9deb24e2b","handover_due_at":"2026-12-19T02:00:00.000Z","delivery_note":null}
+STATUS   409
+RESPONSE {"code":"HANDOVER_BUSINESS_DATE_PASSED","message":"Hạn bàn giao phải ở tương lai.","details":[]}
+observed 19:47:14 26/12/2026 (+07)
+
+## 4. UI edit draft ur06-01b to a past delivery time
+REQUEST  PATCH /api/orders/5fb64b19-e1b2-4933-9991-8f9de4751fe5
+BODY     {"reason":"ur06 đổi hạn về quá khứ","delivery_address":"UR06 số 1 Đại Cồ Việt, Hà Nội","recipient_phone":"0900000006","order_code":"ur06-01b","recipient_name":"UR06 Người nhận","expected_delivery_at":"2026-12-01T01:00:00.000Z","items":[{"product_id":"8fb2b08c-5487-4298-9720-db88589954de","quantity":1,"unit_price_vnd":"1000"}],"expected_version":1}
+STATUS   200
+RESPONSE {"expected_delivery_at": "2026-12-01T01:00:00.000Z", "status": "DRAFT"}
+NOTE     Đã lưu thay đổi đơn hàng. Kết quả kiểm tra khả năng đáp ứng cũ đã được xóa để tính lại.
+observed 19:48:12 26/12/2026 (+07)
+
+## 5. Exit path: UI cancel of a confirmed past-due order without handover (ur06-01c) - works and releases the reservation
+REQUEST  POST /api/orders
+BODY     {"order_code":"ur06-01c","recipient_name":"UR06 Người nhận","delivery_address":"UR06 số 1 Đại Cồ Việt, Hà Nội","recipient_phone":"0900000006","expected_delivery_at":"2026-12-20T02:00:00.000Z","items":[{"product_id":"8fb2b08c-5487-4298-9720-db88589954de","quantity":1}]}
+STATUS   201
+RESPONSE {"id":"72f231e9-10bc-4ff9-b380-4aa6198e3f12","can_edit_contact":false,"order_code":"ur06-01c","recipient_name":"UR06 Người nhận","delivery_address":"UR06 số 1 Đại Cồ Việt, Hà Nội","recipient_phone":"0900000006","expected_delivery_at":"2026-12-20T02:00:00.000Z","status":"DRAFT","created_by":"b150ce08-80bb-489a-8512-3584b97af20f","confirmed_at":null,"cancelled_at":null,"created_at":"2026-12-26T13:05:07.343Z","updated_at":"2026-12-26T13:05:07.343Z","source":"MANUAL","import_batch_id":null,"version"
+NOTE     response truncated to 500 chars
+REQUEST  POST /api/orders/72f231e9-10bc-4ff9-b380-4aa6198e3f12/confirm
+BODY     {"warehouse_id":"902f2e53-c013-41c7-bced-d13e758045ae"}
+STATUS   200
+RESPONSE {"id":"72f231e9-10bc-4ff9-b380-4aa6198e3f12","can_edit_contact":true,"order_code":"ur06-01c","recipient_name":"UR06 Người nhận","delivery_address":"UR06 số 1 Đại Cồ Việt, Hà Nội","recipient_phone":"0900000006","expected_delivery_at":"2026-12-20T02:00:00.000Z","status":"CONFIRMED","created_by":"b150ce08-80bb-489a-8512-3584b97af20f","confirmed_at":"2026-12-26T13:05:08.306Z","cancelled_at":null,"created_at":"2026-12-26T13:05:07.343Z","updated_at":"2026-12-26T13:05:08.307Z","source":"MANUAL","import
+NOTE     response truncated to 500 chars
+REQUEST  POST /api/orders/72f231e9-10bc-4ff9-b380-4aa6198e3f12/cancel
+BODY     {"reason":"ur06 kiểm lối thoát: hủy đơn hạn quá khứ"}
+STATUS   200
+RESPONSE {"id":"72f231e9-10bc-4ff9-b380-4aa6198e3f12","can_edit_contact":false,"order_code":"ur06-01c","recipient_name":"UR06 Người nhận","delivery_address":"UR06 số 1 Đại Cồ Việt, Hà Nội","recipient_phone":"0900000006","expected_delivery_at":"2026-12-20T02:00:00.000Z","status":"CANCELLED","created_by":"b150ce08-80bb-489a-8512-3584b97af20f","confirmed_at":"2026-12-26T13:05:08.306Z","cancelled_at":"2026-12-26T13:05:09.335Z","created_at":"2026-12-26T13:05:07.343Z","updated_at":"2026-12-26T13:05:09.335Z","s
+NOTE     response truncated to 500 chars
+observed 20:05:11 26/12/2026 (+07)
+
+## DB
+SQL> select order_code, status, expected_delivery_at, confirmed_at, cancelled_at, recipient_phone, version from orders where order_code in ('ur06-01a','ur06-01b','ur06-01c','dh-20261225-001') order by order_code
+   order_code    |  status   |    expected_delivery_at    |        confirmed_at        |        cancelled_at        | recipient_phone | version 
+-----------------+-----------+----------------------------+----------------------------+----------------------------+-----------------+---------
+ dh-20261225-001 | CONFIRMED | 2026-12-01 23:01:41.766+07 | 2026-12-25 20:04:19.032+07 |                            | (lược)     |       2
+ ur06-01a        | CONFIRMED | 2026-12-20 09:00:00+07     | 2026-12-26 19:46:47.874+07 |                            | 0900000006      |       2
+ ur06-01b        | DRAFT     | 2026-12-01 08:00:00+07     |                            |                            | 0900000006      |       2
+ ur06-01c        | CANCELLED | 2026-12-20 09:00:00+07     | 2026-12-26 20:05:08.306+07 | 2026-12-26 20:05:09.335+07 | 0900000006      |       3
+(4 rows)
+
+SQL> select o.order_code, a.generation, a.status as allocation, a.created_at as alloc_created, (select sum(quantity) from allocation_items ai where ai.allocation_id=a.id) as qty, t.status as task, s.tracking_code, s.status as shipment, s.handover_due_at from orders o left join allocations a on a.order_id=o.id left join warehouse_tasks t on t.allocation_id=a.id left join carrier_shipments s on s.allocation_id=a.id where o.order_code in ('ur06-01a','ur06-01b','ur06-01c','dh-20261225-001') order by o.order_code, a.created_at
+   order_code    | generation | allocation |       alloc_created        | qty |   task    | tracking_code | shipment | handover_due_at 
+-----------------+------------+------------+----------------------------+-----+-----------+---------------+----------+-----------------
+ dh-20261225-001 |          1 | HELD       | 2026-12-25 20:04:19.014+07 |   1 | READY     |               |          | 
+ ur06-01a        |          1 | HELD       | 2026-12-26 19:46:47.867+07 |   2 | PENDING   |               |          | 
+ ur06-01b        |            |            |                            |     |           |               |          | 
+ ur06-01c        |          1 | CANCELLED  | 2026-12-26 20:05:08.3+07   |   1 | CANCELLED |               |          | 
+(4 rows)
+
+SQL> select o.order_code, al.rule_code, al.severity, al.status, al.first_detected_at from operational_alerts al join orders o on o.id::text = al.entity_id::text where al.rule_code='ORDER_DELIVERY_OVERDUE' and o.order_code in ('ur06-01a','ur06-01b','ur06-01c','ur06-02a','dh-20261225-001') order by al.first_detected_at
+   order_code    |       rule_code        | severity | status |     first_detected_at      
+-----------------+------------------------+----------+--------+----------------------------
+ dh-20261225-001 | ORDER_DELIVERY_OVERDUE | CRITICAL | OPEN   | 2026-12-25 20:05:11.048+07
+ ur06-01a        | ORDER_DELIVERY_OVERDUE | CRITICAL | OPEN   | 2026-12-26 19:47:04.241+07
+ ur06-02a        | ORDER_DELIVERY_OVERDUE | CRITICAL | OPEN   | 2026-12-26 19:48:04.239+07
+(3 rows)
+

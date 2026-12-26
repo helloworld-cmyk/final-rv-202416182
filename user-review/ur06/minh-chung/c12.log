@@ -1,0 +1,52 @@
+# C12 (ứng viên 09)
+# Candidate 09 - admin carrier list shows only 20 rows and has no pager
+# Env: http://localhost:5173, 26/12/2026. API bodies are copied from what was observed during the run; DB = read-only SELECT, session timezone Asia/Ho_Chi_Minh, taken at the end of the run.
+
+## setup: 18 carriers created through POST /api/admin/carriers {"code":"ur06-cNN","name":"UR06 Đối tác phân trang NN"}
+ur06-c01:201 ur06-c02:201 ur06-c03:201 ur06-c04:201 ur06-c05:201 ur06-c06:201 ur06-c07:201 ur06-c08:201 ur06-c09:201 ur06-c10:201 ur06-c11:201 ur06-c12:201 ur06-c13:201 ur06-c14:201 ur06-c15:201 ur06-c16:201 ur06-c17:201 ur06-c18:201
+
+## GET /api/admin/carriers?page=1&page_size=20
+STATUS   200
+pagination={"page": 1, "page_size": 20, "total_items": 23, "total_pages": 2}
+page1=["ABC", "UR01-DT", "UR05-CARRIER", "UR06-C01", "UR06-C02", "UR06-C03", "UR06-C04", "UR06-C05", "UR06-C06", "UR06-C07", "UR06-C08", "UR06-C09", "UR06-C10", "UR06-C11", "UR06-C12", "UR06-C13", "UR06-C14", "UR06-C15", "UR06-C16", "UR06-C17"]
+page2=["UR06-C18", "UR06-MAIN", "UR06-OFF"]
+
+## UI /admin/carriers
+rows shown=20; last row='UR06-C17\tUR06 Đối tác phân trang 17\tĐang hoạt động\tNgừng hoạt động'; pager present=False; search UR06-OFF -> ["UR06-OFF\tUR06 Đối tác sẽ tắt\tNgừng hoạt động\tKích hoạt"]
+observed 19:55:27 26/12/2026 (+07)
+
+## DB
+SQL> select count(*) as carriers from carriers
+ carriers 
+----------
+       23
+(1 row)
+
+SQL> select row_number() over (order by code) as n, code, active from carriers order by code
+ n  |     code     | active 
+----+--------------+--------
+  1 | ABC          | t
+  2 | UR01-DT      | t
+  3 | UR05-CARRIER | t
+  4 | UR06-C01     | t
+  5 | UR06-C02     | t
+  6 | UR06-C03     | t
+  7 | UR06-C04     | t
+  8 | UR06-C05     | t
+  9 | UR06-C06     | t
+ 10 | UR06-C07     | t
+ 11 | UR06-C08     | t
+ 12 | UR06-C09     | t
+ 13 | UR06-C10     | t
+ 14 | UR06-C11     | t
+ 15 | UR06-C12     | t
+ 16 | UR06-C13     | t
+ 17 | UR06-C14     | t
+ 18 | UR06-C15     | t
+ 19 | UR06-C16     | t
+ 20 | UR06-C17     | t
+ 21 | UR06-C18     | t
+ 22 | UR06-MAIN    | t
+ 23 | UR06-OFF     | f
+(23 rows)
+
