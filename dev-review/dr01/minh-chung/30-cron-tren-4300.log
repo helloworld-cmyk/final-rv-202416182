@@ -1,0 +1,26 @@
+# Thu lúc 26/12/2026 20:27 +0700. Ai gọi /api/cron/deposits trên bản Docker?
+$ grep -n CRON_SECRET docker-compose.yml Dockerfile   (tại v2.0.0)
+(không có dòng nào)
+$ grep -rn "settleDueDeposits" src
+src/app/api/cron/deposits/route.ts:4:import { settleDueDeposits } from "@/server/services/deposit-history.service";
+src/app/api/cron/deposits/route.ts:21:  const result = await settleDueDeposits();
+src/server/services/deposit-history.service.ts:89:export async function settleDueDeposits({
+$ cat vercel.json
+{
+  "crons": [
+    {
+      "path": "/api/cron/deposits",
+      "schedule": "* * * * *"
+    }
+  ]
+}
+$ docker exec gearloop-app-1 ps -o pid,args
+PID   COMMAND
+    1 npm run start
+  130 next-server (v15.5.31)
+  215 ps -o pid,args
+$ curl -i http://localhost:4300/api/cron/deposits
+HTTP/1.1 500 Internal Server Error
+{"error":"Hệ thống gặp sự cố. Vui lòng thử lại sau. Mã lỗi: ERR-SYS-001.","code":"ERR-SYS-001"}
+
+$ docker logs gearloop-app-1 --since 2m | tail

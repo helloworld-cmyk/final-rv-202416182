@@ -1,0 +1,28 @@
+# Bản giao nộp: image gearloop-app 4a01afb18d8f (commit 10b1095), stack gl-bug http://localhost:4301, DB mới, 27/12/2026 10:20
+=== 1. linh@ đặt thiết bị #3 cho 10 ngày nữa (2027-01-06 → 2027-01-07), lan@ duyệt, nhận đồ NGAY HÔM NAY (2026-12-27)
+   nhận đồ: HTTP 200 {"data":{"booking":{"id":1,"itemId":3,"itemTitle":"Lều cắm trại 4 người","categor
+=== 2. huy@ đặt cùng thiết bị cho hôm nay (2026-12-27 → 2026-12-28), lan@ duyệt, nhận đồ
+   nhận đồ: HTTP 200 {"data":{"booking":{"id":2,"itemId":3,"itemTitle":"Lều cắm trại 4 người","categoryId":3,"categoryName":"Cắm trại & Ngoài trời","ownerId":3,"ownerName":
+=== 3. Trạng thái trong DB
+ id |       renter        |  status   | startDate  |  endDate   |     nhan_do_luc     
+----+---------------------+-----------+------------+------------+---------------------
+  1 | linh@gearloop.local | PICKED_UP | 2027-01-06 | 2027-01-07 | 2026-12-27 03:20:05
+  2 | huy@gearloop.local  | PICKED_UP | 2026-12-27 | 2026-12-28 | 2026-12-27 03:20:05
+(2 rows)
+    date    |  kind  | bookingId 
+------------+--------+-----------
+ 2026-12-27 | BOOKED |         2
+ 2026-12-28 | BOOKED |         2
+ 2026-12-29 | FREE   |          
+ 2026-12-30 | FREE   |          
+ 2026-12-31 | FREE   |          
+ 2027-01-01 | FREE   |          
+ 2027-01-02 | FREE   |          
+ 2027-01-03 | FREE   |          
+ 2027-01-04 | FREE   |          
+ 2027-01-05 | FREE   |          
+ 2027-01-06 | BOOKED |         1
+ 2027-01-07 | BOOKED |         1
+ 2027-01-08 | FREE   |          
+(13 rows)
+KẾT QUẢ: FAIL (thiết bị #3 đang PICKED_UP ở 2 lượt cùng lúc)

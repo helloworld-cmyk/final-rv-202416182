@@ -1,0 +1,27 @@
+# DR02 · API và HTML server trả về, image gearloop-app, DB riêng, renter an@
+# Thời điểm (UTC): 2026-12-26 14:03
+session: an@gearloop.local
+
+$ GET /deposits (trước khi hủy) -> 200
+Lượt thuê # | 2 | · | Đã trả đồ | Cọc còn giữ | 19.250.000 ₫ | Giao dịch | Thời điểm | Số tiền | Giữ cọc | Giữ cọc khi tạo yêu cầu thuê | 20:32 26/12/2026 | 19.250.000 ₫ | Máy quay DJI Osmo Pocket 3 | Lượt thuê # | 1 | · | Đã xác nhận | Cọc còn giữ | 9.800.000 ₫ | Giao dịch | Thời điểm | Số tiền | Giữ cọc | Giữ cọc khi tạo yêu cầu thuê | 20:32 26/12/2026 | 9.800.000 ₫
+
+$ POST /api/bookings/1/cancel -> 200
+{
+ "within48h": true,
+ "warning": "Bạn hủy trong vòng 48 giờ trước ngày nhận đồ (ERR-USR-021). Cọc được hoàn 100% và chính sách hoàn tiền thuê mô phỏng là 50%; thao tác hủy không bị chặn.",
+ "rentalRefundPolicyVnd": 180000
+}
+
+$ psql: sổ cọc lượt #1 và nhật ký hủy
+type     | amountVnd 
+--------------+-----------
+ DEPOSIT_HELD |   9800000
+ RELEASE      |   9800000
+(2 rows)
+action          |                                                                                                         detail                                                                                                         
+--------------------------+------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ booking.cancel_by_renter | {"itemId": 2, "reason": "DR02 kiem chung huy muon", "status": "CANCELLED", "within48h": true, "previousStatus": "APPROVED", "releasedDepositVnd": 9800000, "releasedCalendarDays": 2, "rentalRefundPolicyVnd": 180000}
+(1 row)
+
+$ GET /deposits (sau khi hủy; lượt #2 đã RETURNED hơn 72 giờ) -> 200
+Lượt thuê # | 2 | · | Đã trả đồ | Cọc còn giữ | 19.250.000 ₫ | Giao dịch | Thời điểm | Số tiền | Giữ cọc | Giữ cọc khi tạo yêu cầu thuê | 20:32 26/12/2026 | 19.250.000 ₫ | Máy quay DJI Osmo Pocket 3 | Lượt thuê # | 1 | · | Đã hủy | Cọc còn giữ | 0 ₫ | Giao dịch | Thời điểm | Số tiền | Hoàn cọc | Hoàn 100% cọc do người thuê hủy trước khi nhận đồ | 21:03 26/12/2026 | 9.800.000 ₫ | Giữ cọc | Giữ cọc khi tạo yêu cầu thuê | 20:32 26/12/2026 | 9.800.000 ₫

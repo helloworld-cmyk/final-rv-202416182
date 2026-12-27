@@ -1,0 +1,8 @@
+> UPDATE "DepositLedger" SET reason=reason
+ERROR:  DepositLedger is append-only
+> DELETE FROM "DepositLedger"
+ERROR:  DepositLedger is append-only
+> UPDATE "AuditLog" SET action=action
+ERROR:  AuditLog is append-only
+> DELETE FROM "AuditLog"
+ERROR:  AuditLog is append-only

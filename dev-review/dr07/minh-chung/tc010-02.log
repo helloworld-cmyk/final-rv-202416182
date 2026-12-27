@@ -1,0 +1,45 @@
+Ngày chạy 2026-12-26 20:37:09 +0700
+TC-010-02 / AC-010-02 (booking 1, có OTC đúng)
+login an@gearloop.local: RENTER
+# n1) thiếu 1 mục checklist
+
+$ [an] POST /api/bookings/1/pickup {"capturedAt": "2026-12-26T13:37:09Z", "entries": [{"checklistItemId": 1, "state": "OK", "note": null, "photoUrl": "/api/uploads/condition-photos/27b71239-302d-4ba9-aed7-4db27c5d912c.png"}, {"checklistItemId": 2, "state": "OK", "note": null, "photoUrl": null}, {"checklistItemId": 3, "state": "OK", "note": null, "photoUrl": null}, {"checklistItemId": 4, "state": "OK", "note": null, "photoUrl": null}], "otcCode": "HZ6LCL"}
+{"error":"Vui lòng hoàn thành biên bản tình trạng thiết bị trước khi tiếp tục.","code":"ERR-USR-013"}
+-> HTTP 400
+# n2) không có ảnh nào
+
+$ [an] POST /api/bookings/1/pickup {"capturedAt": "2026-12-26T13:37:09Z", "entries": [{"checklistItemId": 1, "state": "OK", "note": null, "photoUrl": null}, {"checklistItemId": 2, "state": "OK", "note": null, "photoUrl": null}, {"checklistItemId": 3, "state": "OK", "note": null, "photoUrl": null}, {"checklistItemId": 4, "state": "OK", "note": null, "photoUrl": null}, {"checklistItemId": 5, "state": "OK", "note": null, "photoUrl": null}], "otcCode": "HZ6LCL"}
+{"error":"Vui lòng hoàn thành biên bản tình trạng thiết bị trước khi tiếp tục.","code":"ERR-USR-013"}
+-> HTTP 400
+# n3) một mục NOT_OK không ghi chú
+
+$ [an] POST /api/bookings/1/pickup {"capturedAt": "2026-12-26T13:37:09Z", "entries": [{"checklistItemId": 1, "state": "OK", "note": null, "photoUrl": "/api/uploads/condition-photos/27b71239-302d-4ba9-aed7-4db27c5d912c.png"}, {"checklistItemId": 2, "state": "OK", "note": null, "photoUrl": null}, {"checklistItemId": 3, "state": "NOT_OK", "note": null, "photoUrl": null}, {"checklistItemId": 4, "state": "OK", "note": null, "photoUrl": null}, {"checklistItemId": 5, "state": "OK", "note": null, "photoUrl": null}], "otcCode": "HZ6LCL"}
+{"error":"Vui lòng hoàn thành biên bản tình trạng thiết bị trước khi tiếp tục.","code":"ERR-USR-013"}
+-> HTTP 400
+# DB:
+ id |  status  | reports 
+----+----------+---------
+  1 | APPROVED |       0
+(1 row)
+
+
+----
+Ngày chạy 2026-12-26 20:55:22 +0700
+TC-010-02 làm đúng như TC ghi (không OTC), booking 63 (APPROVED, checklist id 10-13)
+login an@gearloop.local: RENTER
+login lan@gearloop.local: OWNER
+# thiếu 1 mục và không ảnh, không OTC
+
+$ [an] POST /api/bookings/63/pickup {"capturedAt":"2026-12-26T13:55:22Z","entries":[{"checklistItemId":10,"state":"OK"},{"checklistItemId":11,"state":"OK"},{"checklistItemId":12,"state":"OK"}]}
+{"error":"Vui lòng điền đầy đủ các trường bắt buộc: Mã xác thực bàn giao (OTC).","code":"ERR-USR-005"}
+-> HTTP 400
+# cùng nội dung, kèm OTC đúng
+
+$ [an] POST /api/bookings/63/pickup {"otcCode":"JJ9BYT","capturedAt":"2026-12-26T13:55:22Z","entries":[{"checklistItemId":10,"state":"OK"},{"checklistItemId":11,"state":"OK"},{"checklistItemId":12,"state":"OK"}]}
+{"error":"Vui lòng hoàn thành biên bản tình trạng thiết bị trước khi tiếp tục.","code":"ERR-USR-013"}
+-> HTTP 400
+ id |  status  
+----+----------
+ 63 | APPROVED
+(1 row)
+

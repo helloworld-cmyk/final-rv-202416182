@@ -1,0 +1,28 @@
+# Bản đã sửa: image gearloop-app-fix d95cd4260b42 build từ commit 1b26793, stack gl-fix http://localhost:4313, DB mới, 27/12/2026 10:15
+=== 1. linh@ đặt thiết bị #3 cho 10 ngày nữa (2027-01-06 → 2027-01-07), lan@ duyệt, nhận đồ NGAY HÔM NAY (2026-12-27)
+   nhận đồ: HTTP 200 {"data":{"booking":{"id":1,"itemId":3,"itemTitle":"Lều cắm trại 4 người","categor
+=== 2. huy@ đặt cùng thiết bị cho hôm nay (2026-12-27 → 2026-12-28), lan@ duyệt, nhận đồ
+   nhận đồ: HTTP 409 {"error":"Thao tác không thể hoàn thành do xung đột dữ liệu. Vui lòng thử lại. Mã lỗi: ERR-SYS-002.","code":"ERR-SYS-002"}
+=== 3. Trạng thái trong DB
+ id |       renter        |  status   | startDate  |  endDate   |     nhan_do_luc     
+----+---------------------+-----------+------------+------------+---------------------
+  1 | linh@gearloop.local | PICKED_UP | 2027-01-06 | 2027-01-07 | 2026-12-27 03:15:19
+  2 | huy@gearloop.local  | APPROVED  | 2026-12-27 | 2026-12-28 | 
+(2 rows)
+    date    |  kind  | bookingId 
+------------+--------+-----------
+ 2026-12-27 | BOOKED |         2
+ 2026-12-28 | BOOKED |         2
+ 2026-12-29 | FREE   |          
+ 2026-12-30 | FREE   |          
+ 2026-12-31 | FREE   |          
+ 2027-01-01 | FREE   |          
+ 2027-01-02 | FREE   |          
+ 2027-01-03 | FREE   |          
+ 2027-01-04 | FREE   |          
+ 2027-01-05 | FREE   |          
+ 2027-01-06 | BOOKED |         1
+ 2027-01-07 | BOOKED |         1
+ 2027-01-08 | FREE   |          
+(13 rows)
+KẾT QUẢ: PASS (chỉ 1 lượt PICKED_UP, lượt thứ hai bị từ chối HTTP 409)

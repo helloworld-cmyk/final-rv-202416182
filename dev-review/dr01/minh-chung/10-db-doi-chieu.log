@@ -1,0 +1,124 @@
+===== Sau bước đặt thuê — 26/12/2026 20:26:01 +0700 (cột thời gian trong DB là UTC) =====
+ id | itemId | renterId | startDate  |  endDate   |    status    | totalVnd | depositVnd | returnedAt 
+----+--------+----------+------------+------------+--------------+----------+------------+------------
+  1 |      5 |       10 | 2026-12-26 | 2026-12-27 | DEPOSIT_HELD |   500000 |   19250000 | 
+(1 row)
+
+    date    |  kind  | bookingId 
+------------+--------+-----------
+ 2026-12-26 | BOOKED |         1
+ 2026-12-27 | BOOKED |         1
+ 2026-12-28 | FREE   |          
+ 2026-12-29 | FREE   |          
+(4 rows)
+
+ id | bookingId |     type     | amountVnd |    eventKey    |        createdAt        
+----+-----------+--------------+-----------+----------------+-------------------------
+  1 |         1 | DEPOSIT_HELD |  19250000 | booking:1:hold | 2026-12-26 13:25:26.023
+(1 row)
+
+ id |     action     | actorId | entityId |        createdAt        
+----+----------------+---------+----------+-------------------------
+  1 | booking.create |      10 | 1        | 2026-12-26 13:25:26.027
+(1 row)
+
+ bookingId | phase | reporterId | entries | photos 
+-----------+-------+------------+---------+--------
+(0 rows)
+
+===== Sau bước đặt trùng (linh bị từ chối) và owner duyệt — 26/12/2026 20:26:27 +0700 (cột thời gian trong DB là UTC) =====
+ id | itemId | renterId | startDate  |  endDate   |  status  | totalVnd | depositVnd | returnedAt 
+----+--------+----------+------------+------------+----------+----------+------------+------------
+  1 |      5 |       10 | 2026-12-26 | 2026-12-27 | APPROVED |   500000 |   19250000 | 
+(1 row)
+
+    date    |  kind  | bookingId 
+------------+--------+-----------
+ 2026-12-26 | BOOKED |         1
+ 2026-12-27 | BOOKED |         1
+ 2026-12-28 | FREE   |          
+ 2026-12-29 | FREE   |          
+(4 rows)
+
+ id | bookingId |     type     | amountVnd |    eventKey    |        createdAt        
+----+-----------+--------------+-----------+----------------+-------------------------
+  1 |         1 | DEPOSIT_HELD |  19250000 | booking:1:hold | 2026-12-26 13:25:26.023
+(1 row)
+
+ id |           action           | actorId | entityId |        createdAt        
+----+----------------------------+---------+----------+-------------------------
+  1 | booking.create             |      10 | 1        | 2026-12-26 13:25:26.027
+  2 | booking.approve            |       8 | 1        | 2026-12-26 13:26:26.345
+  3 | booking.handover_otc.issue |       8 | 1        | 2026-12-26 13:26:26.348
+(3 rows)
+
+ bookingId | phase | reporterId | entries | photos 
+-----------+-------+------------+---------+--------
+(0 rows)
+
+===== Sau khi an nhận đồ (biên bản PICKUP) — 26/12/2026 20:26:49 +0700 (cột thời gian trong DB là UTC) =====
+ id | itemId | renterId | startDate  |  endDate   |  status   | totalVnd | depositVnd | returnedAt 
+----+--------+----------+------------+------------+-----------+----------+------------+------------
+  1 |      5 |       10 | 2026-12-26 | 2026-12-27 | PICKED_UP |   500000 |   19250000 | 
+(1 row)
+
+    date    |  kind  | bookingId 
+------------+--------+-----------
+ 2026-12-26 | BOOKED |         1
+ 2026-12-27 | BOOKED |         1
+ 2026-12-28 | FREE   |          
+ 2026-12-29 | FREE   |          
+(4 rows)
+
+ id | bookingId |     type     | amountVnd |    eventKey    |        createdAt        
+----+-----------+--------------+-----------+----------------+-------------------------
+  1 |         1 | DEPOSIT_HELD |  19250000 | booking:1:hold | 2026-12-26 13:25:26.023
+(1 row)
+
+ id |           action           | actorId | entityId |        createdAt        
+----+----------------------------+---------+----------+-------------------------
+  1 | booking.create             |      10 | 1        | 2026-12-26 13:25:26.027
+  2 | booking.approve            |       8 | 1        | 2026-12-26 13:26:26.345
+  3 | booking.handover_otc.issue |       8 | 1        | 2026-12-26 13:26:26.348
+  4 | booking.pickup             |      10 | 1        | 2026-12-26 13:26:43.599
+(4 rows)
+
+ bookingId | phase  | reporterId | entries | photos 
+-----------+--------+------------+---------+--------
+         1 | PICKUP |         10 |       5 |      1
+(1 row)
+
+===== Sau khi mai xác nhận trả đồ (biên bản RETURN) — 26/12/2026 20:27:09 +0700 (cột thời gian trong DB là UTC) =====
+ id | itemId | renterId | startDate  |  endDate   |  status  | totalVnd | depositVnd |       returnedAt        
+----+--------+----------+------------+------------+----------+----------+------------+-------------------------
+  1 |      5 |       10 | 2026-12-26 | 2026-12-27 | RETURNED |   500000 |   19250000 | 2026-12-26 13:27:01.703
+(1 row)
+
+    date    |  kind  | bookingId 
+------------+--------+-----------
+ 2026-12-26 | BOOKED |         1
+ 2026-12-27 | BOOKED |         1
+ 2026-12-28 | FREE   |          
+ 2026-12-29 | FREE   |          
+(4 rows)
+
+ id | bookingId |     type     | amountVnd |    eventKey    |        createdAt        
+----+-----------+--------------+-----------+----------------+-------------------------
+  1 |         1 | DEPOSIT_HELD |  19250000 | booking:1:hold | 2026-12-26 13:25:26.023
+(1 row)
+
+ id |           action           | actorId | entityId |        createdAt        
+----+----------------------------+---------+----------+-------------------------
+  1 | booking.create             |      10 | 1        | 2026-12-26 13:25:26.027
+  2 | booking.approve            |       8 | 1        | 2026-12-26 13:26:26.345
+  3 | booking.handover_otc.issue |       8 | 1        | 2026-12-26 13:26:26.348
+  4 | booking.pickup             |      10 | 1        | 2026-12-26 13:26:43.599
+  5 | booking.return             |       8 | 1        | 2026-12-26 13:27:01.712
+(5 rows)
+
+ bookingId | phase  | reporterId | entries | photos 
+-----------+--------+------------+---------+--------
+         1 | PICKUP |         10 |       5 |      1
+         1 | RETURN |          8 |       5 |      1
+(2 rows)
+

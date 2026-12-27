@@ -1,0 +1,67 @@
+# Nâng DB v1.0.0 (có dữ liệu) lên v2.0.0 rồi đặt thuê món đăng từ v1. PostgreSQL 16 riêng, 26/12/2026.
+
+## 1. prisma migrate deploy với prisma/ của tag v1.0.0
+Applying migration `20261101000000_booking_calendar_ledger_integrity`
+Applying migration `20261101010000_harden_booking_history`
+Applying migration `20261101020000_restrict_historical_user_deletion`
+Applying migration `20261127000000_revoke_auth_sessions`
+Applying migration `20261130000000_add_booking_cancelled_and_notifications`
+Applying migration `20261210000000_add_cancellation_vouchers_and_rent_refund_policy`
+Applying migration `20261214000000_protect_booking_voucher_snapshots`
+The following migration(s) have been applied:
+All migrations have been successfully applied.
+
+## 2. Dữ liệu v1
+-- Dữ liệu nghiệp vụ tối thiểu trên schema v1.0.0 (7 migration)
+INSERT INTO "User"(email,"passwordHash","fullName",role,"updatedAt") VALUES
+  ('owner.v1@local','x','Owner v1','OWNER',now()),
+  ('renter.v1@local','x','Renter v1','RENTER',now());
+INSERT INTO "Category"(name) VALUES ('Máy ảnh v1');
+INSERT INTO "Item"("ownerId","categoryId",title,"replacementValueVnd",status,"updatedAt")
+  SELECT u.id, c.id, 'Máy ảnh đăng từ v1', 20000000, 'ACTIVE', now() FROM "User" u, "Category" c WHERE u.email='owner.v1@local';
+INSERT INTO "RateTier"("itemId","minDays","maxDays","pricePerDayVnd") SELECT id,1,NULL,300000 FROM "Item";
+INSERT INTO "DepositPolicy"("itemId",percent) SELECT id,30 FROM "Item";
+INSERT INTO "CalendarDay"("itemId",date,kind)
+  SELECT i.id, d::date, 'FREE' FROM "Item" i, generate_series(current_date, current_date + 30, interval '1 day') d;
+INSERT INTO "AuditLog"(action,entity) VALUES ('booking.create','Booking');  -- DB đã có dữ liệu nghiệp vụ
+
+## 3. prisma migrate deploy của v2.0.0, rồi seed (đúng thứ tự CMD trong Dockerfile)
+Applying migration `20261217000000_add_condition_photo_uploads`
+Applying migration `20261218000000_condition_report_append_only`
+Applying migration `20261218010000_add_item_condition`
+Applying migration `20261219000000_add_pickup_points`
+Applying migration `20261219010000_mutual_review_contract`
+Applying migration `20261219120000_add_saved_search_alerts`
+Skip seed: existing booking/ledger/audit data is preserved.
+
+## 4. dr0304-repro/upgrade-booking.ts
+// DB v1.0.0 đã nâng lên v2 (upgrade_check): thử đặt thuê món đăng từ v1.
+import { prisma } from "../src/server/db/client";
+import { createBookingRequest } from "../src/server/services/booking.service";
+
+async function main() {
+  const item = await prisma.item.findFirstOrThrow({ where: { title: "Máy ảnh đăng từ v1" } });
+  const renter = await prisma.user.findFirstOrThrow({ where: { email: "renter.v1@local" } });
+  console.log("PickupPoint:", await prisma.pickupPoint.count(),
+    "| ItemPickupPoint của món v1:", await prisma.itemPickupPoint.count({ where: { itemId: item.id } }));
+  const day = new Date(Date.now() + 5 * 86_400_000).toISOString().slice(0, 10);
+  const actor = { id: renter.id, role: renter.role };
+  for (const body of [
+    { itemId: item.id, startDate: day, endDate: day },
+    { itemId: item.id, startDate: day, endDate: day, pickupPointId: 1 },
+  ]) {
+    try {
+      const b = await createBookingRequest(actor, body, { requirePickupPoint: true }); // đúng như POST /api/bookings
+      console.log("Tạo được booking", b.id);
+    } catch (e) {
+      const err = e as { code?: string; status?: number; message: string };
+      console.log(JSON.stringify(body), "->", err.status, err.code, err.message);
+    }
+  }
+}
+main().finally(() => prisma.$disconnect());
+
+## Kết quả
+PickupPoint: 0 | ItemPickupPoint của món v1: 0
+{"itemId":1,"startDate":"2026-12-31","endDate":"2026-12-31"} -> 400 ERR-USR-005 Vui lòng điền đầy đủ các trường bắt buộc: Điểm nhận đồ.
+{"itemId":1,"startDate":"2026-12-31","endDate":"2026-12-31","pickupPointId":1} -> 400 ERR-USR-005 Vui lòng điền đầy đủ các trường bắt buộc: Điểm nhận đồ.

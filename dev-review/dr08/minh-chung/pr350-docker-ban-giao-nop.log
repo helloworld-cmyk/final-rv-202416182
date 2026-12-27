@@ -1,0 +1,18 @@
+$ docker exec gearloop-app-1 env | grep -c "^CRON_SECRET"
+0
+$ docker exec gearloop-app-1 ps -o pid,args
+PID   COMMAND
+    1 npm run start
+  130 next-server (v15.5.31)
+  275 ps -o pid,args
+$ docker exec gearloop-app-1 pgrep -a crond || echo "crond không chạy"
+crond không chạy
+$ docker exec gearloop-app-1 grep -v "^#" /etc/crontabs/root
+*/15	*	*	*	*	run-parts /etc/periodic/15min
+0	*	*	*	*	run-parts /etc/periodic/hourly
+0	2	*	*	*	run-parts /etc/periodic/daily
+0	3	*	*	6	run-parts /etc/periodic/weekly
+0	5	1	*	*	run-parts /etc/periodic/monthly
+
+$ curl -s -w " HTTP %{http_code}" http://localhost:4300/api/cron/deposits
+{"error":"Hệ thống gặp sự cố. Vui lòng thử lại sau. Mã lỗi: ERR-SYS-001.","code":"ERR-SYS-001"} HTTP 500

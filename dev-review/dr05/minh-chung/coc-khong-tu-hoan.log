@@ -1,0 +1,29 @@
+## stack giao nộp (cổng 4300), chỉ đọc
+CRON_SECRET trong container: (không đặt)
+GET http://localhost:4300/api/cron/deposits
+{"error":"Hệ thống gặp sự cố. Vui lòng thử lại sau. Mã lỗi: ERR-SYS-001.","code":"ERR-SYS-001"} HTTP 500
+
+## DB tạm: booking 1 được đưa về RETURNED cách đây 72 giờ (coc-dua-booking-ve-72h.sql)
+ id |  status  | hours_since_return | claim_window_hours | held_vnd 
+----+----------+--------------------+--------------------+----------
+  1 | RETURNED |                 72 | 48                 | 19250000
+(1 row)
+
+## app không có CRON_SECRET (giống docker-compose.yml)
+{"error":"Hệ thống gặp sự cố. Vui lòng thử lại sau. Mã lỗi: ERR-SYS-001.","code":"ERR-SYS-001"} HTTP 500
+## Owner mở /deposits
+HTTP 200
+ id |  status  | hours_since_return | claim_window_hours | held_vnd 
+----+----------+--------------------+--------------------+----------
+  1 | RETURNED |                 72 | 48                 | 19250000
+(1 row)
+
+## đối chứng: có CRON_SECRET, gọi tay route cron
+{"data":{"examinedCount":1,"settledCount":1}} HTTP 200
+ id | status | hours_since_return | claim_window_hours | held_vnd 
+----+--------+--------------------+--------------------+----------
+  1 | CLOSED |                 72 | 48                 |        0
+(1 row)
+
+## booking 2: RETURNED 72 giờ, chưa có job nào chạy, renter gửi đánh giá
+{"error":"Lượt thuê chưa hoàn tất quyết toán nên chưa thể đánh giá.","code":"ERR-USR-026"} HTTP 409

@@ -1,0 +1,23 @@
+
+ RUN  v3.2.7 temp/dr/wt-test
+
+ ✓ tests/handover-lifecycle.test.ts (9 tests) 3029ms
+   ✓ E3-F1 (US-010) & E3-F2 (US-011): Giao nhận & biên bản tình trạng > AC-010-01 & AC-011-01 & AC-011-05: Renter nhận đồ -> PICKED_UP -> Owner trả đồ -> RETURNED (DB returnedAt + 48h auto-release)  365ms
+ ✓ tests/bookings-integration.test.ts (13 tests) 1425ms
+ ✓ tests/deposit-history.test.ts (7 tests) 144ms
+ ✓ tests/items-api-route.test.ts (22 tests) 15ms
+ ✓ tests/upload-service.test.ts (4 tests) 8ms
+ ✓ tests/item-search-validation.test.ts (43 tests) 7ms
+ ✓ tests/public-listing-page.test.ts (19 tests) 6ms
+ ✓ tests/handover-otc.test.ts (7 tests) 6ms
+stdout | tests/deposit-cron-route.test.ts > deposit settlement cron route > requires the bearer token and invokes settlement for an authorized cron
+[deposits-cron] completed { at: '2026-12-26T13:45:14.126Z', examinedCount: 2, settledCount: 1 }
+
+ ✓ tests/deposit-cron-route.test.ts (2 tests) 10ms
+ ✓ tests/condition-report-validation.test.ts (7 tests) 5ms
+
+ Test Files  10 passed (10)
+      Tests  133 passed (133)
+   Start at  20:45:06
+   Duration  7.50s (transform 385ms, setup 0ms, collect 902ms, tests 4.65s, environment 1ms, prepare 384ms)
+

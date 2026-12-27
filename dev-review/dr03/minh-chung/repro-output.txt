@@ -1,0 +1,45 @@
+# v2.0.0 (10b1095), Node v22.21.1, PostgreSQL 16 riêng (cổng 55436), seed mới; chạy 26/12/2026
+# Cách chạy: chép dr0304-repro.test.ts vào tests/ rồi: npx vitest run tests/dr0304-repro.test.ts
+
+ RUN  v3.2.7 <rv-cnpm>/temp/dr/wt-dr0304
+
+stdout | tests/zz-dr0304-repro.test.ts > DR03/DR04 repro > R1: cọc tính theo giá trị thay thế, không theo giá × ngày × % (AC-005-01, BR-009-01)
+R1 số liệu AC-005-01: AC chờ cọc 360.000, code tính 6000000
+
+stdout | tests/zz-dr0304-repro.test.ts > DR03/DR04 repro > R1: cọc tính theo giá trị thay thế, không theo giá × ngày × % (AC-005-01, BR-009-01)
+R1 booking #1 "Máy ảnh Sony A7 III + lens 28-70mm": giá/ngày 250000, giá trị kê khai 55000000, cọc 35% | theo BR-009-01: 175000 | DepositLedger DEPOSIT_HELD: 19250000
+
+ ✓ tests/zz-dr0304-repro.test.ts > DR03/DR04 repro > R1: cọc tính theo giá trị thay thế, không theo giá × ngày × % (AC-005-01, BR-009-01) 100ms
+stdout | tests/zz-dr0304-repro.test.ts > DR03/DR04 repro > R2: 03:30 ngày 27/12 giờ VN vẫn đặt được ngày 26/12
+R2 bây giờ (giờ VN): 03:30:00 27/12/2026
+
+stdout | tests/zz-dr0304-repro.test.ts > DR03/DR04 repro > R2: 03:30 ngày 27/12 giờ VN vẫn đặt được ngày 26/12
+R2 tạo được booking #2 startDate=2026-12-26 status=DEPOSIT_HELD
+
+stdout | tests/zz-dr0304-repro.test.ts > DR03/DR04 repro > R3: người thuê mở claim trước thì chủ đồ không mở được claim nữa
+R3 người thuê mở claim 1đ, lý do 'x': OPEN
+
+stdout | tests/zz-dr0304-repro.test.ts > DR03/DR04 repro > R3: người thuê mở claim trước thì chủ đồ không mở được claim nữa
+R3 chủ đồ mở claim sau đó: ERR-USR-018
+
+stdout | tests/zz-dr0304-repro.test.ts > DR03/DR04 repro > R4-R6: trừ quá số yêu cầu; audit không có tỷ lệ; mã lỗi VND nói về phần trăm
+R6 award 1.001 > cọc 1.000: 400 ERR-USR-019 Tỷ lệ trừ cọc phải từ 0% đến 100%.
+
+stdout | tests/zz-dr0304-repro.test.ts > DR03/DR04 repro > R4-R6: trừ quá số yêu cầu; audit không có tỷ lệ; mã lỗi VND nói về phần trăm
+R4 yêu cầu 100đ, admin trừ: 1000
+
+stdout | tests/zz-dr0304-repro.test.ts > DR03/DR04 repro > R4-R6: trừ quá số yêu cầu; audit không có tỷ lệ; mã lỗi VND nói về phần trăm
+R5 AuditLog.detail: {"reason":"Đã đối chiếu hai biên bản và ảnh chụp","outcome":"RESOLVED_DEDUCT","toStatus":"RESOLVED","bookingId":4,"fromStatus":"OPEN","resolvedAt":"2026-12-26T13:35:12.452Z","amountAwardedVnd":1000,"amountReleasedVnd":0}
+
+stdout | tests/zz-dr0304-repro.test.ts > DR03/DR04 repro > R4-R6: trừ quá số yêu cầu; audit không có tỷ lệ; mã lỗi VND nói về phần trăm
+R5 DamageClaim columns: id,bookingId,openedById,status,reason,amountRequestedVnd,amountAwardedVnd,resolvedById,resolvedAt,createdAt
+
+ ✓ tests/zz-dr0304-repro.test.ts > DR03/DR04 repro > R2: 03:30 ngày 27/12 giờ VN vẫn đặt được ngày 26/12 35ms
+ ✓ tests/zz-dr0304-repro.test.ts > DR03/DR04 repro > R3: người thuê mở claim trước thì chủ đồ không mở được claim nữa 47ms
+ ✓ tests/zz-dr0304-repro.test.ts > DR03/DR04 repro > R4-R6: trừ quá số yêu cầu; audit không có tỷ lệ; mã lỗi VND nói về phần trăm 64ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  20:35:11
+   Duration  1.09s (transform 347ms, setup 0ms, collect 551ms, tests 247ms, environment 0ms, prepare 41ms)
+

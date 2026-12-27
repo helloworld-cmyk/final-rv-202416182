@@ -1,0 +1,28 @@
+RUN  v3.2.7 <worktree v2.0.0>
+
+ ✓ tests/handover-lifecycle.test.ts (9 tests) 2345ms
+ ✓ tests/bookings-lifecycle.test.ts (11 tests) 2665ms
+   ✓ E2-F4 (US-008): Hủy lượt thuê trước khi nhận đồ (Q5 + Q6) > AC-008-06 (Q6) / AC-009-07: Owner hủy đơn APPROVED -> CANCELLED, RELEASE 100% cọc, ghi AuditLog strike, phát NTF-006  321ms
+ ✓ tests/schema-integrity.test.ts (89 tests) 4039ms
+ ✓ tests/bookings-integration.test.ts (13 tests) 1888ms
+ ✓ tests/booking-cancel-policy.test.ts (15 tests) 3343ms
+   ✓ #295 · Ngưỡng 3 vi phạm / 30 ngày của Owner và hoãn khóa (Q-A2 / Q9) > ghi cờ owner.suspension_review_required ở lần thứ 3 trong 30 ngày, không tự khóa và hoãn khóa khi còn đơn đang chạy  934ms
+ ✓ tests/moderation-concurrency.test.ts (4 tests) 2781ms
+   ✓ E4-F2-T4 (#280): Kiểm thử đồng thời PostgreSQL thật cho kiểm duyệt Q9 + đặt thuê/trả đồ/khiếu nại/quyết toán > Kịch bản 1: Renter đang PICKED_UP — Admin khóa tài khoản đồng thời Owner xác nhận trả đồ  355ms
+   ✓ E4-F2-T4 (#280): Kiểm thử đồng thời PostgreSQL thật cho kiểm duyệt Q9 + đặt thuê/trả đồ/khiếu nại/quyết toán > Kịch bản 2a: RETURNED còn cọc HOLD + DamageClaim UNDER_REVIEW — khóa tài khoản đồng thời quyết toán (resolveClaim)  713ms
+ ✓ tests/voucher-wallet.test.ts (7 tests) 2687ms
+   ✓ E4-F10-T2 (#315): Ví voucher & áp dụng phiếu tùy chọn khi đặt thuê > AC-016-05: gửi đồng thời hai yêu cầu trên hai món đồ khác nhau dùng cùng một voucher → đúng 1 thành công, 1 thất bại và không tạo đơn  1161ms
+ ✓ tests/claim-opening-concurrency.test.ts (3 tests) 1627ms
+ ✓ tests/claim-opening.test.ts (4 tests) 310ms
+ ✓ tests/deposit-history.test.ts (7 tests) 176ms
+ ✓ tests/vouchers-route.test.ts (14 tests) 8ms
+ ✓ tests/admin-booking-cancel-route.test.ts (5 tests) 9ms
+stdout | tests/deposit-cron-route.test.ts > deposit settlement cron route > requires the bearer token and invokes settlement for an authorized cron
+[deposits-cron] completed { at: '2026-12-26T13:42:02.590Z', examinedCount: 2, settledCount: 1 }
+
+ ✓ tests/deposit-cron-route.test.ts (2 tests) 7ms
+
+ Test Files  13 passed (13)
+      Tests  183 passed (183)
+   Start at  20:41:36
+   Duration  26.49s (transform 445ms, setup 0ms, collect 1.52s, tests 21.89s, environment 1ms, prepare 587ms)

@@ -1,0 +1,17 @@
+$ npm run lint
+
+> gearloop@0.1.0 lint
+> eslint .
+
+
+temp/dr/wt-test/src/components/ui/date-range-picker.tsx
+  341:13  warning  The attribute aria-expanded is not supported by the role textbox. This role is implicit on the element input  jsx-a11y/role-supports-aria-props
+  384:13  warning  The attribute aria-expanded is not supported by the role textbox. This role is implicit on the element input  jsx-a11y/role-supports-aria-props
+
+✖ 2 problems (0 errors, 2 warnings)
+
+$ npm run typecheck
+
+> gearloop@0.1.0 typecheck
+> tsc --noEmit
+

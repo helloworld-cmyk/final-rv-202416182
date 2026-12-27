@@ -1,0 +1,29 @@
+# Kiểm chứng #136 / #137 trên app chạy từ image gearloop-app, DB riêng (cổng 55439), 26/12/2026
+# Lượt thuê #2: trả đồ (returnedAt) được lùi 72 giờ bằng SQL để mô phỏng
+
+$ psql: Booking + DepositLedger
+ id |  status  |       returnedAt        |       age       | depositVnd | claims 
+----+----------+-------------------------+-----------------+------------+--------
+  1 | APPROVED |                         |                 |    9800000 |      0
+  2 | RETURNED | 2026-12-23 13:32:30.862 | 3 days 00:00:21 |   19250000 |      0
+(2 rows)
+
+ bookingId |     type     | amountVnd |        createdAt        
+-----------+--------------+-----------+-------------------------
+         1 | DEPOSIT_HELD |   9800000 | 2026-12-26 13:32:30.115
+         2 | DEPOSIT_HELD |  19250000 | 2026-12-26 13:32:30.296
+(2 rows)
+
+$ curl -i http://localhost:4303/api/cron/deposits
+HTTP/1.1 500 Internal Server Error
+{"error":"Hệ thống gặp sự cố. Vui lòng thử lại sau. Mã lỗi: ERR-SYS-001.","code":"ERR-SYS-001"}
+
+$ docker exec gl-dr02-app printenv CRON_SECRET   # giống docker-compose.yml: không khai biến này
+(không có)
+
+$ grep -rn "settleDueDeposits(" src
+src/app/api/cron/deposits/route.ts:21:  const result = await settleDueDeposits();
+src/server/services/deposit-history.service.ts:89:export async function settleDueDeposits({
+
+$ grep -n "CRON\|cron" docker-compose.yml Dockerfile Makefile
+(không có dòng nào)

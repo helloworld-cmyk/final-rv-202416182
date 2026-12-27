@@ -1,0 +1,28 @@
+$ python3 -I compare_app_vs_clone.py clone   # container gearloop-app-1, 26/12/2026 20:23 +0700
+file git theo dõi ở v2.0.0 : 501
+có trong image và trùng    : 270
+có trong image nhưng khác  : 0 []
+không có trong image       : 231
+  theo thư mục gốc         : .env.example 1, docs/ 127, e2e/ 27, playwright.config.ts 1, scripts/ 1, src/ 5, tests/ 68, vitest.config.ts 1
+file trong /app ngoài git  : 1 ['next-env.d.ts']
+
+trùng theo thư mục gốc: .dockerignore 1, .github/ 8, .gitignore 1, AGENTS.md 1, Dockerfile 1, Makefile 1, README.md 1, docker-compose.yml 1, eslint.config.mjs 1, next.config.ts 1, package-lock.json 1, package.json 1, postcss.config.mjs 1, prisma/ 15, public/ 26, scripts/ 2, src/ 205, tsconfig.json 1, vercel.json 1
+
+package.json
+  clone 4e6cd62e0f17c09b41cdc9f2d210347559d5abe004fb3255ae642842f02964c9
+  image 4e6cd62e0f17c09b41cdc9f2d210347559d5abe004fb3255ae642842f02964c9
+prisma/schema.prisma
+  clone 98e30ea6f8b0c0466e7cecaf2b87f33a5f388157aa5ac5b2c4a7f55a279c562c
+  image 98e30ea6f8b0c0466e7cecaf2b87f33a5f388157aa5ac5b2c4a7f55a279c562c
+src/db/seed.ts
+  clone aedd8284cad182ace14932c077ad16c846839b630e8db8249c62297485ef5af3
+  image aedd8284cad182ace14932c077ad16c846839b630e8db8249c62297485ef5af3
+src/server/services/booking.service.ts
+  clone cbe06c43ff034c36cdc5cd8bd690e62159af6d69b01496b89894b6bc55d6c96b
+  image cbe06c43ff034c36cdc5cd8bd690e62159af6d69b01496b89894b6bc55d6c96b
+src/server/services/condition-report.service.ts
+  clone e70a5f6752c4fde65b2efbcf9dcddf473fd010ec1839228749da24037e1a62c6
+  image e70a5f6752c4fde65b2efbcf9dcddf473fd010ec1839228749da24037e1a62c6
+src/app/api/cron/deposits/route.ts
+  clone b88b02651124c27b1bb703df4898b11f8704fdb17804686d092dede437e9ee63
+  image b88b02651124c27b1bb703df4898b11f8704fdb17804686d092dede437e9ee63

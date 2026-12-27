@@ -1,0 +1,35 @@
+$ git clone --branch v2.0.0 https://github.com/BTL-IT3180/gearloop.git clone
+Cloning into 'clone'...
+Note: switching to '10b10953cf2f193c4d92668db5169b8c2474263c'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+$ git describe --tags --exact-match
+v2.0.0
+$ git rev-parse HEAD
+10b10953cf2f193c4d92668db5169b8c2474263c
+$ git cat-file -t v2.0.0
+commit
+$ git log -1 --format="%H%n%ad%n%s" --date=iso
+10b10953cf2f193c4d92668db5169b8c2474263c
+2026-12-21 23:47:37 +0700
+docs: khởi tạo bảng kiểm nghiệm thu checklist_ver2 cho phát hành v2 (#331) (#399)
+$ git status --porcelain | wc -l
+       0
+$ git ls-files | wc -l
+     501
+$ date
+Sat Dec 26 20:22:48 +07 2026

@@ -1,0 +1,12 @@
+diff --git a/src/server/db/client.ts b/src/server/db/client.ts
+index f440344..fc1eae8 100644
+--- a/src/server/db/client.ts
++++ b/src/server/db/client.ts
+@@ -5,6 +5,4 @@ const globalForPrisma = globalThis as unknown as { prisma?: PrismaClient };
+ 
+ export const prisma = globalForPrisma.prisma ?? new PrismaClient();
+ 
+-if (process.env.NODE_ENV !== "production") {
+-  globalForPrisma.prisma = prisma;
+-}
++globalForPrisma.prisma = prisma;

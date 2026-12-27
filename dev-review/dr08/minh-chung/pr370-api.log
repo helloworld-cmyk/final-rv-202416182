@@ -1,0 +1,24 @@
+$ python3 -I pr370-api.py http://localhost:4308
+POST /api/bookings -> 200, đơn #3
+chủ đồ duyệt -> 200 APPROVED
+Admin hủy, body {"reason": "Thiết bị lỗi pin, có nguy cơ cháy nổ"} -> 200 {"voucherIssued": false, "ownerStrikeRecorded": false, "rentalRefundPolicyVnd": 500000}
+GET /api/notifications (người thuê): NTF-006 | Chủ thiết bị đã hủy đơn thuê | Tiền thuê đủ điều kiện hoàn (mô phỏng): 500.000 ₫. Bạn đã nhận Voucher 10% cho đơn thuê tiếp theo.
+HTML /notifications (người thuê) chứa tiêu đề: ['Chủ thiết bị đã hủy đơn thuê']
+GET /api/notifications (chủ đồ): NTF-005 | Người thuê đã hủy đơn thuê | Nguyễn Văn An đã hủy đơn thuê "Máy ảnh Sony A7 III + lens 28-70mm" (12/01/2027 – 13/01/2027).
+HTML /notifications (chủ đồ) chứa tiêu đề: ['Người thuê đã hủy đơn thuê']
+GET /api/vouchers (người thuê) -> 200 {"data": []}
+$ psql -a < pr370-db.sql   (DB tạm của bản tự build)
+-- DR08 / PR #370: phiếu trong DB và audit của lần Admin hủy đơn #3.
+select count(*) as so_phieu from "RentalVoucher";
+ so_phieu 
+----------
+        0
+(1 row)
+
+select "entityId" as don, detail->>'safetyCategory' as nhom_ly_do, detail->>'faultParty' as ben_loi
+from "AuditLog" where action = 'booking.cancel_by_admin' and "entityId" = '3';
+ don |   nhom_ly_do   | ben_loi 
+-----+----------------+---------
+ 3   | DANGEROUS_ITEM | NONE
+(1 row)
+

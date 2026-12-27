@@ -1,0 +1,22 @@
+# Sau khi sửa, cùng file test, 27/12/2026 10:11
+# HEAD: 1b26793; blob của file test: a40c81c6e116945cfd49494a210cc57096f1769a
+# git status (src/, prisma/): 
+$ DATABASE_URL=postgresql://***@localhost:55434/gearloop_test npx vitest run tests/seed.test.ts
+
+ RUN  v3.2.7 <rv-cnpm>/temp/dr/wt-fix
+
+ ✓ tests/seed.test.ts (7 tests) 10801ms
+   ✓ can reseed demo-only data without duplicating it  1712ms
+   ✓ rolls back the wipe if loading sample data fails  1585ms
+   ✓ exits successfully without altering existing data: audit-only  1556ms
+   ✓ exits successfully without altering existing data: booked-without-ledger  1542ms
+   ✓ exits successfully without altering existing data: ledger  1601ms
+   ✓ exits successfully without altering existing data: saved-search-alert  1550ms
+   ✓ covers every advertised calendar duration (1..60 days) including 4-day stove rental  1253ms
+
+ Test Files  1 passed (1)
+      Tests  7 passed (7)
+   Start at  10:11:05
+   Duration  11.10s (transform 59ms, setup 0ms, collect 92ms, tests 10.80s, environment 0ms, prepare 32ms)
+
+exit=0

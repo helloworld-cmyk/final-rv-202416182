@@ -1,0 +1,15 @@
+# Sau khi sửa, cùng file test, 27/12/2026 10:11
+# HEAD: 1b26793; blob của file test: 9e22c40ae057c902555b9a8a1b153611279c9942
+# git status (src/, prisma/): 
+$ DATABASE_URL=postgresql://***@localhost:55434/gearloop_test npx vitest run tests/handover-lifecycle.test.ts
+
+ RUN  v3.2.7 <rv-cnpm>/temp/dr/wt-fix
+
+ ✓ tests/handover-lifecycle.test.ts (11 tests) 2196ms
+
+ Test Files  1 passed (1)
+      Tests  11 passed (11)
+   Start at  10:11:17
+   Duration  2.67s (transform 169ms, setup 0ms, collect 261ms, tests 2.20s, environment 0ms, prepare 31ms)
+
+exit=0

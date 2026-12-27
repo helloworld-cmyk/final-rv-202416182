@@ -1,0 +1,107 @@
+2026-12-25T14:01:38.260513052Z warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+2026-12-25T14:01:38.260567969Z For more information, see: https://pris.ly/prisma-config
+2026-12-25T14:01:38.260571135Z 
+2026-12-25T14:01:38.442324302Z Prisma schema loaded from prisma/schema.prisma
+2026-12-25T14:01:38.448793844Z Datasource "db": PostgreSQL database "gearloop", schema "public" at "db:5432"
+2026-12-25T14:01:38.495275552Z 
+2026-12-25T14:01:38.495289469Z 13 migrations found in prisma/migrations
+2026-12-25T14:01:38.495290802Z 
+2026-12-25T14:01:38.620854719Z Applying migration `20261101000000_booking_calendar_ledger_integrity`
+2026-12-25T14:01:38.692784261Z Applying migration `20261101010000_harden_booking_history`
+2026-12-25T14:01:38.699405261Z Applying migration `20261101020000_restrict_historical_user_deletion`
+2026-12-25T14:01:38.705210761Z Applying migration `20261127000000_revoke_auth_sessions`
+2026-12-25T14:01:38.708647011Z Applying migration `20261130000000_add_booking_cancelled_and_notifications`
+2026-12-25T14:01:38.718377886Z Applying migration `20261210000000_add_cancellation_vouchers_and_rent_refund_policy`
+2026-12-25T14:01:38.728708844Z Applying migration `20261214000000_protect_booking_voucher_snapshots`
+2026-12-25T14:01:38.732804427Z Applying migration `20261217000000_add_condition_photo_uploads`
+2026-12-25T14:01:38.742671969Z Applying migration `20261218000000_condition_report_append_only`
+2026-12-25T14:01:38.744711094Z Applying migration `20261218010000_add_item_condition`
+2026-12-25T14:01:38.746081219Z Applying migration `20261219000000_add_pickup_points`
+2026-12-25T14:01:38.760640511Z Applying migration `20261219010000_mutual_review_contract`
+2026-12-25T14:01:38.767518927Z Applying migration `20261219120000_add_saved_search_alerts`
+2026-12-25T14:01:38.782471844Z 
+2026-12-25T14:01:38.783133636Z The following migration(s) have been applied:
+2026-12-25T14:01:38.783139802Z 
+2026-12-25T14:01:38.783140552Z migrations/
+2026-12-25T14:01:38.783141469Z   └─ 20261101000000_booking_calendar_ledger_integrity/
+2026-12-25T14:01:38.783142761Z     └─ migration.sql
+2026-12-25T14:01:38.783143719Z   └─ 20261101010000_harden_booking_history/
+2026-12-25T14:01:38.783144344Z     └─ migration.sql
+2026-12-25T14:01:38.783145011Z   └─ 20261101020000_restrict_historical_user_deletion/
+2026-12-25T14:01:38.783147344Z     └─ migration.sql
+2026-12-25T14:01:38.783148761Z   └─ 20261127000000_revoke_auth_sessions/
+2026-12-25T14:01:38.783149469Z     └─ migration.sql
+2026-12-25T14:01:38.783150094Z   └─ 20261130000000_add_booking_cancelled_and_notifications/
+2026-12-25T14:01:38.783150927Z     └─ migration.sql
+2026-12-25T14:01:38.783151594Z   └─ 20261210000000_add_cancellation_vouchers_and_rent_refund_policy/
+2026-12-25T14:01:38.783152511Z     └─ migration.sql
+2026-12-25T14:01:38.783153177Z   └─ 20261214000000_protect_booking_voucher_snapshots/
+2026-12-25T14:01:38.783153844Z     └─ migration.sql
+2026-12-25T14:01:38.783154469Z   └─ 20261217000000_add_condition_photo_uploads/
+2026-12-25T14:01:38.783155136Z     └─ migration.sql
+2026-12-25T14:01:38.783155802Z   └─ 20261218000000_condition_report_append_only/
+2026-12-25T14:01:38.783156427Z     └─ migration.sql
+2026-12-25T14:01:38.783157052Z   └─ 20261218010000_add_item_condition/
+2026-12-25T14:01:38.783157719Z     └─ migration.sql
+2026-12-25T14:01:38.783158344Z   └─ 20261219000000_add_pickup_points/
+2026-12-25T14:01:38.783158969Z     └─ migration.sql
+2026-12-25T14:01:38.783159594Z   └─ 20261219010000_mutual_review_contract/
+2026-12-25T14:01:38.783160302Z     └─ migration.sql
+2026-12-25T14:01:38.783160969Z   └─ 20261219120000_add_saved_search_alerts/
+2026-12-25T14:01:38.783161594Z     └─ migration.sql
+2026-12-25T14:01:38.783162261Z       
+2026-12-25T14:01:38.783163094Z All migrations have been successfully applied.
+2026-12-25T14:01:38.962704177Z 
+2026-12-25T14:01:38.962715177Z > gearloop@0.1.0 db:seed
+2026-12-25T14:01:38.962716927Z > tsx src/db/seed.ts
+2026-12-25T14:01:38.962717636Z 
+2026-12-25T14:01:39.343579469Z → Xoá dữ liệu cũ ...
+2026-12-25T14:01:39.360039928Z → Tạo PolicySetting ...
+2026-12-25T14:01:39.446213636Z → Tạo users (mật khẩu demo: demo123) ...
+2026-12-25T14:01:39.454436761Z → Tạo categories + checklist ...
+2026-12-25T14:01:39.458912594Z → Tạo điểm nhận đồ công khai (PickupPoint) ...
+2026-12-25T14:01:39.461205344Z → Tạo items + giá theo ngày + tiền cọc + lịch 60 ngày ...
+2026-12-25T14:01:39.486063761Z 
+2026-12-25T14:01:39.486074386Z ✔ Seed xong: 6 users (1 admin, 2 owners, 3 renters), 3 categories, 3 pickup points, 4 items, 240 calendar days, 3 PolicySettings. Admin: admin@gearloop.local / demo123
+2026-12-25T14:01:39.595425553Z 
+2026-12-25T14:01:39.595443469Z > gearloop@0.1.0 start
+2026-12-25T14:01:39.595444803Z > next start
+2026-12-25T14:01:39.595445636Z 
+2026-12-25T14:01:39.770591844Z    ▲ Next.js 15.5.31
+2026-12-25T14:01:39.770674178Z    - Local:        http://localhost:3000
+2026-12-25T14:01:39.770677011Z    - Network:      http://172.25.0.3:3000
+2026-12-25T14:01:39.770728094Z 
+2026-12-25T14:01:39.770794761Z  ✓ Starting...
+2026-12-25T14:01:40.236719595Z  ✓ Ready in 564ms
+2026-12-26T13:10:16.951833510Z warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+2026-12-26T13:10:16.952234051Z For more information, see: https://pris.ly/prisma-config
+2026-12-26T13:10:16.952255676Z 
+2026-12-26T13:10:17.183366801Z Prisma schema loaded from prisma/schema.prisma
+2026-12-26T13:10:17.187836718Z Datasource "db": PostgreSQL database "gearloop", schema "public" at "db:5432"
+2026-12-26T13:10:17.248751426Z 
+2026-12-26T13:10:17.248764968Z 13 migrations found in prisma/migrations
+2026-12-26T13:10:17.248766676Z 
+2026-12-26T13:10:17.291825676Z 
+2026-12-26T13:10:17.291838635Z No pending migrations to apply.
+2026-12-26T13:10:17.413570302Z 
+2026-12-26T13:10:17.413588760Z > gearloop@0.1.0 db:seed
+2026-12-26T13:10:17.413590427Z > tsx src/db/seed.ts
+2026-12-26T13:10:17.413591343Z 
+2026-12-26T13:10:17.778508760Z → Xoá dữ liệu cũ ...
+2026-12-26T13:10:17.807119218Z → Tạo PolicySetting ...
+2026-12-26T13:10:17.890268593Z → Tạo users (mật khẩu demo: demo123) ...
+2026-12-26T13:10:17.897981510Z → Tạo categories + checklist ...
+2026-12-26T13:10:17.901456635Z → Tạo điểm nhận đồ công khai (PickupPoint) ...
+2026-12-26T13:10:17.905476677Z → Tạo items + giá theo ngày + tiền cọc + lịch 60 ngày ...
+2026-12-26T13:10:17.930907802Z 
+2026-12-26T13:10:17.930918260Z ✔ Seed xong: 6 users (1 admin, 2 owners, 3 renters), 3 categories, 3 pickup points, 4 items, 240 calendar days, 3 PolicySettings. Admin: admin@gearloop.local / demo123
+2026-12-26T13:10:18.030013802Z 
+2026-12-26T13:10:18.030021802Z > gearloop@0.1.0 start
+2026-12-26T13:10:18.030023552Z > next start
+2026-12-26T13:10:18.030024677Z 
+2026-12-26T13:10:18.240793177Z    ▲ Next.js 15.5.31
+2026-12-26T13:10:18.240903260Z    - Local:        http://localhost:3000
+2026-12-26T13:10:18.240914052Z    - Network:      http://172.25.0.3:3000
+2026-12-26T13:10:18.240915260Z 
+2026-12-26T13:10:18.240916219Z  ✓ Starting...
+2026-12-26T13:10:18.739320760Z  ✓ Ready in 616ms

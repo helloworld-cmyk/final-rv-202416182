@@ -1,0 +1,4 @@
+# Cách xử lý: sau lần chạy đầu, chỉ migrate rồi start, không chạy seed nữa.
+services:
+  app:
+    command: ["sh", "-c", "npx prisma migrate deploy && npm run start"]

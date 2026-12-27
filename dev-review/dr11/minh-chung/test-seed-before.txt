@@ -1,0 +1,103 @@
+# Mã gốc 10b1095, chỉ chép file test của bản sửa, 26/12/2026 21:51
+# HEAD: 10b1095; blob của file test: a40c81c6e116945cfd49494a210cc57096f1769a
+# git status (src/, prisma/): 
+$ DATABASE_URL=postgresql://***@localhost:55434/gearloop_test npx vitest run tests/seed.test.ts
+
+ RUN  v3.2.7 <rv-cnpm>/temp/dr/wt-before
+
+ ❯ tests/seed.test.ts (7 tests | 1 failed) 11632ms
+   ✓ can reseed demo-only data without duplicating it  2044ms
+   ✓ rolls back the wipe if loading sample data fails  1743ms
+   ✓ exits successfully without altering existing data: audit-only  1619ms
+   ✓ exits successfully without altering existing data: booked-without-ledger  1630ms
+   ✓ exits successfully without altering existing data: ledger  1635ms
+   × exits successfully without altering existing data: saved-search-alert 1648ms
+     → Seed thất bại: PrismaClientKnownRequestError: 
+Invalid `tx.notification.deleteMany()` invocation in
+<rv-cnpm>/temp/dr/wt-before/src/db/seed.ts:26:25
+
+  23 
+  24 async function wipe(tx: Prisma.TransactionClient) {
+  25   // Thứ tự xoá: bảng con → bảng cha.
+→ 26   await tx.notification.deleteMany(
+Foreign key constraint violated on the constraint: `SavedSearchAlertDelivery_notificationId_fkey`
+    at ei.handleRequestError (<rv-cnpm>/temp/dr/wt-before/node_modules/@prisma/client/src/runtime/RequestHandler.ts:228:13)
+    at ei.handleAndLogRequestError (<rv-cnpm>/temp/dr/wt-before/node_modules/@prisma/client/src/runtime/RequestHandler.ts:174:12)
+    at ei.request (<rv-cnpm>/temp/dr/wt-before/node_modules/@prisma/client/src/runtime/RequestHandler.ts:143:12)
+    at async a (<rv-cnpm>/temp/dr/wt-before/node_modules/@prisma/client/src/runtime/getPrismaClient.ts:833:24)
+    at async wipe (<rv-cnpm>/temp/dr/wt-before/src/db/seed.ts:26:3)
+    at async seed (<rv-cnpm>/temp/dr/wt-before/src/db/seed.ts:49:3)
+    at async prisma.$transaction.isolationLevel (<rv-cnpm>/temp/dr/wt-before/src/db/seed.ts:331:5)
+    at async Proxy._transactionWithCallback (<rv-cnpm>/temp/dr/wt-before/node_modules/@prisma/client/src/runtime/getPrismaClient.ts:722:18)
+    at async main (<rv-cnpm>/temp/dr/wt-before/src/db/seed.ts:323:3) {
+  code: 'P2003',
+  meta: {
+    modelName: 'Notification',
+    constraint: 'SavedSearchAlertDelivery_notificationId_fkey'
+  },
+  clientVersion: '6.19.3'
+}
+: expected 1 to be +0 // Object.is equality
+   ✓ covers every advertised calendar duration (1..60 days) including 4-day stove rental  1310ms
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/seed.test.ts > exits successfully without altering existing data: saved-search-alert
+AssertionError: Seed thất bại: PrismaClientKnownRequestError: 
+Invalid `tx.notification.deleteMany()` invocation in
+<rv-cnpm>/temp/dr/wt-before/src/db/seed.ts:26:25
+
+  23 
+  24 async function wipe(tx: Prisma.TransactionClient) {
+  25   // Thứ tự xoá: bảng con → bảng cha.
+→ 26   await tx.notification.deleteMany(
+Foreign key constraint violated on the constraint: `SavedSearchAlertDelivery_notificationId_fkey`
+    at ei.handleRequestError (<rv-cnpm>/temp/dr/wt-before/node_modules/@prisma/client/src/runtime/RequestHandler.ts:228:13)
+    at ei.handleAndLogRequestError (<rv-cnpm>/temp/dr/wt-before/node_modules/@prisma/client/src/runtime/RequestHandler.ts:174:12)
+    at ei.request (<rv-cnpm>/temp/dr/wt-before/node_modules/@prisma/client/src/runtime/RequestHandler.ts:143:12)
+    at async a (<rv-cnpm>/temp/dr/wt-before/node_modules/@prisma/client/src/runtime/getPrismaClient.ts:833:24)
+    at async wipe (<rv-cnpm>/temp/dr/wt-before/src/db/seed.ts:26:3)
+    at async seed (<rv-cnpm>/temp/dr/wt-before/src/db/seed.ts:49:3)
+    at async prisma.$transaction.isolationLevel (<rv-cnpm>/temp/dr/wt-before/src/db/seed.ts:331:5)
+    at async Proxy._transactionWithCallback (<rv-cnpm>/temp/dr/wt-before/node_modules/@prisma/client/src/runtime/getPrismaClient.ts:722:18)
+    at async main (<rv-cnpm>/temp/dr/wt-before/src/db/seed.ts:323:3) {
+  code: 'P2003',
+  meta: {
+    modelName: 'Notification',
+    constraint: 'SavedSearchAlertDelivery_notificationId_fkey'
+  },
+  clientVersion: '6.19.3'
+}
+: expected 1 to be +0 // Object.is equality
+
+- Expected
++ Received
+
+- 0
++ 1
+
+ ❯ ei.handleRequestError node_modules/@prisma/client/src/runtime/RequestHandler.ts:228:13
+ ❯ ei.handleAndLogRequestError node_modules/@prisma/client/src/runtime/RequestHandler.ts:174:12
+ ❯ ei.request node_modules/@prisma/client/src/runtime/RequestHandler.ts:143:12
+ ❯ a node_modules/@prisma/client/src/runtime/getPrismaClient.ts:833:24
+ ❯ wipe src/db/seed.ts:26:3
+ ❯ seed src/db/seed.ts:49:3
+ ❯ prisma.$transaction.isolationLevel src/db/seed.ts:331:5
+ ❯ Proxy._transactionWithCallback node_modules/@prisma/client/src/runtime/getPrismaClient.ts:722:18
+ ❯ tests/seed.test.ts:122:42
+    120|     const before = await snapshot();
+    121|     const result = runSeed();
+    122|     expect(result.status, result.stderr).toBe(0);
+       |                                          ^
+    123|     expect(result.stdout).toContain("Skip seed:");
+    124|     expect(await snapshot()).toEqual(before);
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed | 6 passed (7)
+   Start at  21:51:11
+   Duration  11.99s (transform 61ms, setup 0ms, collect 101ms, tests 11.63s, environment 0ms, prepare 38ms)
+
+exit=1

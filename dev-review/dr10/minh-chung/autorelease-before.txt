@@ -1,0 +1,40 @@
+# Bản giao nộp: image gearloop-app 4a01afb18d8f (commit 10b1095), stack gl-bug http://localhost:4301, DB mới, 27/12/2026 10:20
+
+=== 1. an@ thuê thiết bị #1 của mai@, mai@ duyệt, giao đồ rồi nhận lại
+booking #1, ngày thuê 2026-12-27, trạng thái RETURNED, hạn tự hoàn 2026-12-29T03:20:20.086Z
+ id |  status  | depositVnd |       returnedAt        |     db_now_utc      |        ledger         
+----+----------+------------+-------------------------+---------------------+-----------------------
+  1 | RETURNED |   19250000 | 2026-12-27 03:20:20.086 | 2026-12-27 03:20:20 | DEPOSIT_HELD 19250000
+(1 row)
+
+=== 2. Giả lập 49 giờ trôi qua (lùi returnedAt trong DB thử nghiệm)
+ id |  status  | depositVnd |       returnedAt        |     db_now_utc      |        ledger         
+----+----------+------------+-------------------------+---------------------+-----------------------
+  1 | RETURNED |   19250000 | 2026-12-25 02:20:20.086 | 2026-12-27 03:20:20 | DEPOSIT_HELD 19250000
+(1 row)
+
+=== 3. Chờ 150 giây, không ai gọi gì (vercel.json đặt lịch mỗi phút)
+ id |  status  | depositVnd |       returnedAt        |     db_now_utc      |        ledger         
+----+----------+------------+-------------------------+---------------------+-----------------------
+  1 | RETURNED |   19250000 | 2026-12-25 02:20:20.086 | 2026-12-27 03:22:50 | DEPOSIT_HELD 19250000
+(1 row)
+
+=== 4. Người thuê mở lịch sử cọc (GET /deposits)
+HTTP 200 | Lượt thuê #1 · Đã trả đồ Cọc còn giữ 19.250.000 ₫ Giao dịch Thời điểm Số tiền Giữ cọc Giữ cọc khi tạo yêu cầu thuê 10:20 27/12/2026 19.250.000 ₫ 
+ id |  status  | depositVnd |       returnedAt        |     db_now_utc      |        ledger         
+----+----------+------------+-------------------------+---------------------+-----------------------
+  1 | RETURNED |   19250000 | 2026-12-25 02:20:20.086 | 2026-12-27 03:22:50 | DEPOSIT_HELD 19250000
+(1 row)
+
+=== 5. Gọi thẳng route tất toán GET /api/cron/deposits
+không có header -> HTTP 500 {"error":"Hệ thống gặp sự cố. Vui lòng thử lại sau. Mã lỗi: ERR-SYS-001.","code":"ERR-SYS-001"}
+Bearer 40 ký tự -> HTTP 500 {"error":"Hệ thống gặp sự cố. Vui lòng thử lại sau. Mã lỗi: ERR-SYS-001.","code":"ERR-SYS-001"}
+CRON_SECRET trong container app: (không đặt, printenv thoát mã 1)
+
+=== 6. Sau hạn 48 giờ: thử mở khiếu nại, rồi thử đánh giá
+POST /api/claims -> HTTP 409 {"error":"Đã quá thời hạn mở khiếu nại.","code":"ERR-USR-012"}
+POST review -> HTTP 409 {"error":"Lượt thuê chưa hoàn tất quyết toán nên chưa thể đánh giá.","code":"ERR-USR-026"}
+
+=== 7. Kết luận
+Booking #1: RETURNED, số bút toán RELEASE: 0
+KẾT QUẢ: FAIL (cọc vẫn bị giữ, đơn vẫn RETURNED)

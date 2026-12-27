@@ -1,0 +1,45 @@
+# Thu lúc 26/12/2026 20:23 +0700. Giờ trong docker inspect là UTC.
+$ docker image inspect gearloop-app
+Id=sha256:4a01afb18d8f380b9f5220c067947a3cb3ee82d8062bf4246582efc20b83bb90
+Created=2026-12-25T14:00:52.952904753Z
+Os/Arch=linux/arm64
+Labels={"com.docker.compose.project":"gearloop","com.docker.compose.service":"app","com.docker.compose.version":"5.7.0"}
+
+$ docker history gearloop-app   # các layer do Dockerfile của repo tạo
+2026-12-25T21:00:52+07:00  0B  CMD ["sh" "-c" "if [ -d prisma/migrations ];…
+2026-12-25T21:00:52+07:00  0B  EXPOSE [3000/tcp]
+2026-12-25T21:00:52+07:00  193MB  RUN /bin/sh -c npm run build # buildkit
+2026-12-25T21:00:52+07:00  0B  ENV NEXT_TELEMETRY_DISABLED=1
+2026-12-25T21:00:12+07:00  13MB  COPY . . # buildkit
+2026-12-25T21:00:12+07:00  51.9MB  RUN /bin/sh -c npx prisma generate # buildkit
+2026-12-25T21:00:10+07:00  172kB  COPY prisma ./prisma # buildkit
+2026-12-25T21:00:10+07:00  1.05GB  RUN /bin/sh -c npm ci # buildkit
+2026-12-25T20:59:50+07:00  303kB  COPY package.json package-lock.json ./ # bui…
+2026-12-25T20:59:50+07:00  8.19kB  WORKDIR /app
+
+$ docker compose ls / ps
+NAME             IMAGE                                                                                        STATUS                    PORTS
+gearloop-app-1   gearloop-app                                                                                 Up 13 minutes             0.0.0.0:4300->3000/tcp, [::]:4300->3000/tcp
+gearloop-db-1    postgres:16-alpine@sha256:32d89e53fae4fdd5b1dfc4d5b3bab30ddc63bc11828467ac89f80e4fcb9ae585   Up 13 minutes (healthy)   0.0.0.0:55433->5432/tcp, [::]:55433->5432/tcp
+
+$ docker inspect (thời điểm tạo và khởi động)
+/gearloop-app-1 created=2026-12-25T14:01:25.98215813Z startedAt=2026-12-26T13:10:15.671176176Z previousFinishedAt=2026-12-25T14:19:06.537305843Z
+/gearloop-db-1 created=2026-12-25T14:01:25.040903171Z startedAt=2026-12-26T13:10:05.047535046Z previousFinishedAt=2026-12-25T14:19:06.729819718Z
+
+$ docker volume inspect
+gearloop_gearloop_pgdata created=2026-12-25T14:01:24Z
+gearloop_gearloop_uploads created=2026-12-25T14:01:24Z
+
+$ docker exec gearloop-app-1 printenv  (biến do docker-compose.yml đặt)
+AUTH_SECRET=dev-secret-do-not-use-in-prod
+AUTH_TRUST_HOST=true
+DATABASE_URL=postgres://gearloop:gearloop@db:5432/gearloop
+GEARLOOP_UPLOAD_DIR=/var/lib/gearloop/uploads/condition-photos
+NODE_ENV=production
+PORT=3000
+node v20.20.2
+
+$ curl -i http://localhost:4300/api/health
+HTTP/1.1 200 OK
+Date: Sat, 26 Dec 2026 13:23:48 GMT
+{"data":{"ok":true,"db":"up"}}

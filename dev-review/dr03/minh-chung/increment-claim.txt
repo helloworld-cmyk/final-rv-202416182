@@ -1,0 +1,10 @@
+# 27/12/2026 11:23 · image gearloop-app (v2.0.0) · stack gl-bug http://localhost:4301
+Lượt #1, ngày 2026-12-30, cọc 19250000
+Owner mở khiếu nại 500000: HTTP 200
+Admin bắt đầu xem xét: HTTP 200
+Admin phân xử trừ 500000: HTTP 200
+Booking: RESOLVED
+Claim: RESOLVED, yêu cầu 500000, trừ 500000
+Sổ cọc: DEPOSIT_HELD 19250000, DEDUCT 500000, RELEASE 18750000
+Audit claim: claim.open, claim.start_review, claim.resolve
+Thông báo: NTF-010, NTF-011

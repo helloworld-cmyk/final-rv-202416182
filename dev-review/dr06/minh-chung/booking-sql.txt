@@ -1,0 +1,38 @@
+SELECT User.* FROM User WHERE (User.id = $1 AND 1=1) LIMIT $2 OFFSET $3
+SELECT RevokedAuthSession.* FROM RevokedAuthSession WHERE (RevokedAuthSession.id = $1 AND 1=1) LIMIT $2 OFFSET $3
+SELECT User.* FROM User WHERE (User.id = $1 AND 1=1) LIMIT $2 OFFSET $3
+BEGIN
+SET TRANSACTION ISOLATION LEVEL SERIALIZABLE
+SELECT Item.* FROM Item WHERE (Item.id = $1 AND 1=1) LIMIT $2 OFFSET $3
+ SELECT id, email, fullName, role, isActive, createdAt FROM User WHERE id IN ($1,$2) ORDER BY id ASC FOR SHARE 
+ SELECT id, ownerId, title, status FROM Item WHERE id IN ($1) ORDER BY id ASC FOR SHARE 
+SELECT Item.* FROM Item WHERE (Item.id = $1 AND 1=1) LIMIT $2 OFFSET $3
+SELECT User.* FROM User WHERE User.id IN ($1) OFFSET $2
+SELECT RateTier.* FROM RateTier WHERE RateTier.itemId IN ($1) ORDER BY RateTier.minDays ASC OFFSET $2
+SELECT DepositPolicy.* FROM DepositPolicy WHERE DepositPolicy.itemId IN ($1) OFFSET $2
+SELECT PolicySetting.* FROM PolicySetting WHERE (PolicySetting.key = $1 AND 1=1) LIMIT $2 OFFSET $3
+SELECT ItemPickupPoint.* FROM ItemPickupPoint LEFT JOIN PickupPoint AS j0 ON (j0.id) = (ItemPickupPoint.pickupPointId) WHERE (ItemPickupPoint.itemId = $1 AND ItemPickupPo
+SELECT PickupPoint.* FROM PickupPoint WHERE PickupPoint.id IN ($1) OFFSET $2
+INSERT INTO Booking (itemId,renterId,startDate,endDate,status,totalVnd,depositVnd,rentalRefundPolicyVnd,voucherDiscountVnd,appliedVoucherId,pickupPointId,pickupPointName,
+UPDATE CalendarDay SET kind = CAST($1::text AS CalendarDayKind), bookingId = $2 WHERE (CalendarDay.itemId = $3 AND CalendarDay.date >= $4 AND CalendarDay.date <= $5 AND C
+ SELECT depositVnd, status FROM Booking WHERE id = $1 FOR NO KEY UPDATE 
+SELECT DepositLedger.* FROM DepositLedger WHERE DepositLedger.bookingId = $1 OFFSET $2
+INSERT INTO DepositLedger (bookingId,type,amountVnd,eventKey,reason,createdById,createdAt) VALUES ($1,CAST($2::text AS LedgerEntryType),$3,$4,$5,$6,$7) RETURNING DepositL
+UPDATE Booking SET status = CAST($1::text AS BookingStatus), updatedAt = $2 WHERE (Booking.id = $3 AND Booking.status = CAST($4::text AS BookingStatus))
+INSERT INTO AuditLog (actorId,action,entity,entityId,detail,createdAt) VALUES ($1,$2,$3,$4,$5,$6) RETURNING AuditLog.id, AuditLog.actorId, AuditLog.action, AuditLog.entit
+INSERT INTO Notification (userId,code,bookingId,itemId,createdAt) VALUES ($1,$2,$3,$4,$5) RETURNING Notification.id
+SELECT Notification.* FROM Notification WHERE Notification.id = $1 LIMIT $2 OFFSET $3
+SELECT Booking.* FROM Booking WHERE Booking.id IN ($1) OFFSET $2
+SELECT DamageClaim.* FROM DamageClaim WHERE DamageClaim.bookingId IN ($1) ORDER BY DamageClaim.resolvedAtDESC NULLS LAST, DamageClaim.id ASC LIMIT $2 OFFSET $3
+SELECT DepositLedger.* FROM DepositLedger WHERE ((DepositLedger.eventKey::text LIKE $1 AND DepositLedger.type IN (CAST($2::text AS LedgerEntryType),CAST($3::text AS Ledge
+SELECT User.* FROM User WHERE User.id IN ($1) OFFSET $2
+SELECT Item.* FROM Item WHERE Item.id IN ($1) OFFSET $2
+SELECT Item.* FROM Item WHERE Item.id IN ($1) OFFSET $2
+SELECT Booking.* FROM Booking WHERE (Booking.id = $1 AND 1=1) LIMIT $2 OFFSET $3
+SELECT Item.* FROM Item WHERE Item.id IN ($1) OFFSET $2
+SELECT User.* FROM User WHERE User.id IN ($1) OFFSET $2
+SELECT Category.* FROM Category WHERE Category.id IN ($1) OFFSET $2
+SELECT User.* FROM User WHERE User.id IN ($1) OFFSET $2
+SELECT DepositLedger.* FROM DepositLedger WHERE DepositLedger.bookingId IN ($1) ORDER BY DepositLedger.id ASC OFFSET $2
+SELECT RentalVoucher.* FROM RentalVoucher WHERE RentalVoucher.sourceBookingId IN ($1) OFFSET $2
+COMMIT

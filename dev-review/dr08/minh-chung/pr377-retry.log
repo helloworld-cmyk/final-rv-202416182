@@ -1,0 +1,4 @@
+$ AMOUNTS=40001,50000 npx tsx pr377-retry.ts
+amountVnd=40001: số lần chạy=3, lỗi trả ra=ERR-SYS-002
+amountVnd=50000: số lần chạy=1, lỗi trả ra=PrismaClientValidationError
+Error thường 'amountVnd 40001 không hợp lệ' -> isConcurrencyConflict = true

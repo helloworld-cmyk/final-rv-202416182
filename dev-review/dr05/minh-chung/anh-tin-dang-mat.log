@@ -1,0 +1,15 @@
+## tải ảnh: {"data":{"url":"/api/item-photos/686e7a0f-1ced-4b17-a069-cfe82c3025b6.png","filename":"686e7a0f-1ced-4b17-a069-cfe82c3025b6.png","mimeType":"image/png","sizeBytes":75}}
+## gắn vào tin 1 (PATCH /api/items/1): HTTP 200
+## ảnh của tin 1 trong DB:
+/api/item-photos/686e7a0f-1ced-4b17-a069-cfe82c3025b6.png
+## GET /api/item-photos/686e7a0f-1ced-4b17-a069-cfe82c3025b6.png trước khi tạo lại: HTTP 200 image/png
+## file trong container và trong volume:
+686e7a0f-1ced-4b17-a069-cfe82c3025b6.png
+/var/lib/gearloop/uploads:
+## sau khi tạo lại container (volume gl-pat-uploads giữ nguyên)
+tin 1 vẫn trỏ: ['/api/item-photos/686e7a0f-1ced-4b17-a069-cfe82c3025b6.png']
+{"error":"Tin đăng hiện không khả dụng.","code":"ERR-USR-004"} HTTP 404
+## HTML server trả về cho /items/1 sau khi tạo lại container (thẻ img đầu tiên)
+<img alt="Ảnh thực tế thứ 1 của Máy ảnh Sony A7 III + lens 28-70mm" loading="lazy" width="800" height="600" decoding="async" data-nimg="1" class="h-full w-full object-cover" style="color:transparent" src="/api/item-photos/686e7a0f-1ced-4b17-a069-cfe82c3025b6.png"/>
+## GET đúng URL trong thẻ đó
+{"error":"Tin đăng hiện không khả dụng.","code":"ERR-USR-004"} HTTP 404

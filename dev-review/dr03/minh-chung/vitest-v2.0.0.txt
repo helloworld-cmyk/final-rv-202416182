@@ -1,0 +1,97 @@
+# npx vitest run trên v2.0.0 (10b1095), Node v22.21.1, PostgreSQL 16 riêng, 26/12/2026. CI của nhóm chạy Node 20.
+ Test Files  71 passed (71)
+      Tests  813 passed (813)
+   Duration  84.18s (transform 1.38s, setup 0ms, collect 6.14s, tests 61.70s, environment 8ms, prepare 3.19s)
+
+# Test thuộc các file được truy vết (đủ dòng)
+ ✓ tests/bookings-lifecycle.test.ts > E2-F3 (US-007): Owner duyệt / từ chối yêu cầu thuê > AC-007-01: Owner duyệt đơn DEPOSIT_HELD -> APPROVED, giữ cọc & lịch, ghi AuditLog và phát NTF-002 86ms
+ ✓ tests/bookings-lifecycle.test.ts > E2-F3 (US-007): Owner duyệt / từ chối yêu cầu thuê > AC-007-02 / AC-009-03: Owner từ chối đơn DEPOSIT_HELD -> CANCELLED và RELEASE 100% cọc 63ms
+ ✓ tests/bookings-lifecycle.test.ts > E2-F3 (US-007): Owner duyệt / từ chối yêu cầu thuê > AC-007-03 & AC-007-05: chặn sai quyền (ERR-USR-008) và sai trạng thái (ERR-USR-009) 42ms
+ ✓ tests/bookings-lifecycle.test.ts > E2-F3 (US-007): Owner duyệt / từ chối yêu cầu thuê > AC-007-06: race condition giữa Renter hủy và Owner duyệt cùng lúc chỉ 1 bên thành công 93ms
+ ✓ tests/bookings-lifecycle.test.ts > E2-F3 (US-007): Owner duyệt / từ chối yêu cầu thuê > hai quyết định đồng thời approve vs reject chỉ 1 bên thắng, 1 thông báo, 1 AuditLog và voucher/cọc nhất quán 93ms
+ ✓ tests/bookings-lifecycle.test.ts > E2-F3 (US-007): Owner duyệt / từ chối yêu cầu thuê > hai quyết định reject đồng thời chỉ RELEASE 1 lần, 1 NTF-003 và 1 AuditLog 77ms
+ ✓ tests/bookings-lifecycle.test.ts > E2-F4 (US-008): Hủy lượt thuê trước khi nhận đồ (Q5 + Q6) > AC-008-01..03 (Q5): Renter hủy APPROVED trong vòng ≤48h nhận cảnh báo, không bị chặn, RELEASE 100% cọc 60ms
+ ✓ tests/bookings-lifecycle.test.ts > E2-F4 (US-008): Hủy lượt thuê trước khi nhận đồ (Q5 + Q6) > AC-009-05: Renter hủy CONFIRMED trên 48h trước giờ nhận thì RELEASE đủ HOLD 49ms
+ ✓ tests/bookings-lifecycle.test.ts > E2-F4 (US-008): Hủy lượt thuê trước khi nhận đồ (Q5 + Q6) > does not cancel or release a partially spent HOLD 89ms
+ ✓ tests/bookings-lifecycle.test.ts > E2-F4 (US-008): Hủy lượt thuê trước khi nhận đồ (Q5 + Q6) > AC-008-06 (Q6) / AC-009-07: Owner hủy đơn APPROVED -> CANCELLED, RELEASE 100% cọc, ghi AuditLog strike, phát NTF-006 146ms
+ ✓ tests/bookings-lifecycle.test.ts > E2-F4 (US-008): Hủy lượt thuê trước khi nhận đồ (Q5 + Q6) > AC-008-04 & AC-008-05: chặn người khác hủy (ERR-USR-008) và chặn hủy sau PICKED_UP (ERR-USR-007) 27ms
+ ✓ tests/bookings-integration.test.ts > US-005 booking service PostgreSQL integration > AC-005-01: tạo Booking DEPOSIT_HELD, chiếm CalendarDay, ghi DepositLedger HOLD, AuditLog và NTF-001 trong cùng transaction 61ms
+ ✓ tests/bookings-integration.test.ts > US-005 booking service PostgreSQL integration > AC-005-02: phân biệt lỗi trùng ngày đã đặt (ERR-USR-001 409) với ngày chưa mở/BLOCKED (ERR-USR-005 400) và rollback toàn bộ 39ms
+ ✓ tests/bookings-integration.test.ts > US-005 booking service PostgreSQL integration > AC-005-05: tin ARCHIVED, SUSPENDED, không tồn tại hoặc chủ bị khóa trả ERR-USR-004 (404) 19ms
+ ✓ tests/bookings-integration.test.ts > US-005 booking service PostgreSQL integration > AC-005-06: chủ thiết bị không thể tự đặt thuê thiết bị của chính mình (ERR-USR-022) 11ms
+ ✓ tests/bookings-integration.test.ts > US-005 booking service PostgreSQL integration > RBAC & tài khoản bị khóa: chặn guest, non-RENTER và RENTER isActive=false 2ms
+ ✓ tests/bookings-integration.test.ts > US-005 booking service PostgreSQL integration > AC-005-07: hai Renter đặt đồng thời cùng khung ngày chỉ tạo đúng 1 booking, bên thua bị từ chối 119ms
+ ✓ tests/bookings-integration.test.ts > US-005 booking service PostgreSQL integration > từ chối thời lượng chưa hỗ trợ với ERR-USR-005 (400), tách biệt với ERR-USR-004 (404) và không ghi dữ liệu 17ms
+ ✓ tests/bookings-integration.test.ts > US-005 booking service PostgreSQL integration > bỏ qua tổng tiền, cọc, trạng thái và renterId giả mạo từ client; server tự tính lại toàn bộ 36ms
+ ✓ tests/bookings-integration.test.ts > US-005 booking service PostgreSQL integration > Q3 & thuê trong ngày: chấp nhận startDate === endDate === TODAY (1 ngày) và không tạo NTF-004 23ms
+ ✓ tests/bookings-integration.test.ts > US-005 booking service PostgreSQL integration > AC-005-08: đổi giá và tỷ lệ cọc trên Item sau khi đặt không đổi snapshot của Booking và Ledger 26ms
+ ✓ tests/bookings-integration.test.ts > US-005 booking service PostgreSQL integration > không ghi dòng DepositLedger khi DepositPolicy vắng mặt (depositVnd = 0) 21ms
+ ✓ tests/bookings-integration.test.ts > US-005 booking service PostgreSQL integration > listRenterBookings chỉ trả về đơn thuê của chính Renter đang đăng nhập 9ms
+ ✓ tests/bookings-integration.test.ts > US-005 booking service PostgreSQL integration > hai Renter đặt chồng ngày khi cả hai có voucher: chỉ 1 người thắng, người thua không mất voucher, không giữ cọc, không phát NTF-001 216ms
+ ✓ tests/claim-settlement.test.ts > Admin claim settlement > rounds half a đồng up for decimal percentages 2ms
+ ✓ tests/claim-settlement.test.ts > Admin claim settlement > settles 40% once from 'RETURNED'/'OPEN' { deductPercent: 40, amountAwardedVnd: 400, amountReleasedVnd: 600, bookingStatus: 'RETURNED', claimStatus: 'OPEN' } 150ms
+ ✓ tests/claim-settlement.test.ts > Admin claim settlement > settles +0% once from 'RETURNED'/'UNDER_REVIEW' { deductPercent: +0, amountAwardedVnd: +0, amountReleasedVnd: 1000, bookingStatus: 'RETURNED', claimStatus: 'UNDER_REVIEW' } 59ms
+ ✓ tests/claim-settlement.test.ts > Admin claim settlement > settles 100% once from 'DISPUTED'/'UNDER_REVIEW' { deductPercent: 100, amountAwardedVnd: 1000, amountReleasedVnd: +0, bookingStatus: 'DISPUTED', claimStatus: 'UNDER_REVIEW' } 56ms
+ ✓ tests/claim-settlement.test.ts > Admin claim settlement > settles 16.15% once from 'RETURNED'/'OPEN' { deductPercent: 16.15, amountAwardedVnd: 162, amountReleasedVnd: 838, bookingStatus: 'RETURNED', claimStatus: 'OPEN' } 60ms
+ ✓ tests/claim-settlement.test.ts > Admin claim settlement > E4-F3-T6 (#286): phán quyết chính xác 500.000 VND trên cọc 19.250.000 VND, giữ đủ 2 lý do và chỉ gửi NTF-011 91ms
+ ✓ tests/claim-settlement.test.ts > Admin claim settlement > E4-F3-T6 (#286): cho phép phán quyết 0 VND (không trừ cọc) không cần deductPercent 48ms
+ ✓ tests/claim-settlement.test.ts > Admin claim settlement > rejects invalid decisions and non-admins without recording any settlement 45ms
+ ✓ tests/claim-opening-concurrency.test.ts > E4-F3-T5 (#285): Kiểm thử đồng thời PostgreSQL thật khi mở khiếu nại và biên hết hạn > 2 yêu cầu mở khiếu nại đồng thời trên cùng đơn thuê chỉ tạo đúng 1 khiếu nại và gửi NTF-010 đúng 1 lần 316ms
+ ✓ tests/claim-opening-concurrency.test.ts > E4-F3-T5 (#285): Kiểm thử đồng thời PostgreSQL thật khi mở khiếu nại và biên hết hạn > tranh chấp biên hết hạn: mở khiếu nại đồng thời tự hoàn cọc luôn loại trừ lẫn nhau, không mất claim hợp lệ 258ms
+ ✓ tests/claim-opening-concurrency.test.ts > E4-F3-T5 (#285): Kiểm thử đồng thời PostgreSQL thật khi mở khiếu nại và biên hết hạn > tại đúng mốc hết hạn 48h: mở khiếu nại bị từ chối ERR-USR-012 và tự hoàn cọc thực thi đúng 1 lần 172ms
+ ✓ tests/claim-opening.test.ts > opening a claim on a returned booking > allows the booking's OWNER, logs trimmed reason, emits NTF-010 once and pauses automatic release 244ms
+ ✓ tests/claim-opening.test.ts > opening a claim on a returned booking > allows the booking's RENTER, logs trimmed reason, emits NTF-010 once and pauses automatic release 108ms
+ ✓ tests/claim-opening.test.ts > opening a claim on a returned booking > rejects outsiders, spoofed session roles, locked accounts, missing/wrong evidence and deadline 119ms
+ ✓ tests/claim-opening.test.ts > opening a claim on a returned booking > enforces 0 < amountRequestedVnd <= depositVnd on a 19.250.000 VND deposit 100ms
+ ✓ tests/claim-settlement-concurrency.test.ts > E4-F3-T6 (#286): Kiểm thử đồng thời PostgreSQL thật khi phán quyết khiếu nại > gửi đồng thời 2 phán quyết khác nhau cho cùng 1 khiếu nại chỉ 1 có hiệu lực, không trừ tiền hay gửi NTF-011 hai lần 330ms
+ ✓ tests/pickup-points.test.ts > E4-F4-T3 (#289): Chọn và lưu điểm nhận đồ công khai (PickupPoint) > chi tiết tin chỉ trả điểm ACTIVE gắn với chính tin đó và chỉ gồm trường công khai 13ms
+ ✓ tests/pickup-points.test.ts > E4-F4-T3 (#289): Chọn và lưu điểm nhận đồ công khai (PickupPoint) > từ chối mã điểm thuộc tin khác, điểm INACTIVE hoặc thiếu điểm; không tạo Booking/HOLD/chiếm lịch 50ms
+ ✓ tests/pickup-points.test.ts > E4-F4-T3 (#289): Chọn và lưu điểm nhận đồ công khai (PickupPoint) > lưu snapshot công khai khi đặt hợp lệ; sửa/ngừng điểm gốc sau đó không đổi địa điểm bàn giao 84ms
+ ✓ tests/pickup-points.test.ts > E4-F4-T3 (#289): Chọn và lưu điểm nhận đồ công khai (PickupPoint) > createOwnerItem gắn pickupPointIds (hoặc tự gắn điểm ACTIVE mặc định) và itemService.updateItem cập nhật an toàn 124ms
+ ✓ tests/deposit-history.test.ts > deposit history > shows the participants the same balance and latest entries first 69ms
+ ✓ tests/deposit-history.test.ts > deposit history > shows zero for a booking without entries and scopes reads by role and participant 28ms
+ ✓ tests/deposit-history.test.ts > deposit history > releases the full hold at the 48-hour boundary and records one settlement across repeated reads 65ms
+ ✓ tests/deposit-history.test.ts > deposit history > leaves the held deposit intact if a OPEN claim exists 16ms
+ ✓ tests/deposit-history.test.ts > deposit history > leaves the held deposit intact if a UNDER_REVIEW claim exists 13ms
+ ✓ tests/deposit-history.test.ts > deposit history > leaves the held deposit intact if a RESOLVED claim exists 12ms
+ ✓ tests/deposit-history.test.ts > deposit history > rejects a locked account before reading, leaving the hold untouched 11ms
+ ✓ tests/bookings-route.test.ts > /api/bookings route > POST trả 401 ERR-SYS-003 khi chưa đăng nhập 5ms
+ ✓ tests/bookings-route.test.ts > /api/bookings route > POST trả 403 ERR-USR-008 khi không phải RENTER 1ms
+ ✓ tests/bookings-route.test.ts > /api/bookings route > POST trả 400 ERR-USR-005 khi JSON không hợp lệ và không gọi service 1ms
+ ✓ tests/bookings-route.test.ts > /api/bookings route > POST trả envelope { data } khi đặt thuê thành công 1ms
+ ✓ tests/bookings-route.test.ts > /api/bookings route > POST ánh xạ đúng ERR-USR-001 -> HTTP 409 2ms
+ ✓ tests/bookings-route.test.ts > /api/bookings route > POST ánh xạ đúng ERR-USR-002 -> HTTP 400 0ms
+ ✓ tests/bookings-route.test.ts > /api/bookings route > POST ánh xạ đúng ERR-USR-003 -> HTTP 400 0ms
+ ✓ tests/bookings-route.test.ts > /api/bookings route > POST ánh xạ đúng ERR-USR-004 -> HTTP 404 0ms
+ ✓ tests/bookings-route.test.ts > /api/bookings route > POST ánh xạ đúng ERR-USR-022 -> HTTP 400 1ms
+ ✓ tests/bookings-route.test.ts > /api/bookings route > POST ánh xạ đúng ERR-SYS-002 -> HTTP 409 0ms
+ ✓ tests/bookings-route.test.ts > /api/bookings route > GET trả danh sách đơn thuê của Renter trong envelope { data } 0ms
+ ✓ tests/bookings-route.test.ts > /api/bookings route > GET trả 403 khi Owner hoặc Admin gọi endpoint của Renter 0ms
+ ✓ tests/claim-review.test.ts > Admin claim review > lists pending claims, compares stored reports and starts review once without changing the deposit 116ms
+ ✓ tests/claim-review.test.ts > Admin claim review > rejects unauthenticated and non-admin actors and validates claim ids 4ms
+ ✓ tests/bookings-validation.test.ts > US-005 validation (parseCreateBookingInput) > chấp nhận thuê nhiều ngày và thuê trong cùng một ngày (startDate === endDate) 2ms
+ ✓ tests/bookings-validation.test.ts > US-005 validation (parseCreateBookingInput) > bỏ qua các trường giá/cọc/trạng thái do client tự gửi 1ms
+ ✓ tests/bookings-validation.test.ts > US-005 validation (parseCreateBookingInput) > thiếu trường hoặc itemId không hợp lệ (null) trả ERR-USR-005 (400) 0ms
+ ✓ tests/bookings-validation.test.ts > US-005 validation (parseCreateBookingInput) > thiếu trường hoặc itemId không hợp lệ (%j) trả ERR-USR-005 (400) 0ms
+ ✓ tests/bookings-validation.test.ts > US-005 validation (parseCreateBookingInput) > thiếu trường hoặc itemId không hợp lệ ({}) trả ERR-USR-005 (400) 0ms
+ ✓ tests/bookings-validation.test.ts > US-005 validation (parseCreateBookingInput) > thiếu trường hoặc itemId không hợp lệ ({"itemId":1,"startDate":"2030-05-11"}) trả ERR-USR-005 (400) 0ms
+ ✓ tests/bookings-validation.test.ts > US-005 validation (parseCreateBookingInput) > thiếu trường hoặc itemId không hợp lệ ({"itemId":"abc","startDate":"2030-05-11","endDate":"2030-05-12"}) trả ERR-USR-005 (400) 0ms
+ ✓ tests/bookings-validation.test.ts > US-005 validation (parseCreateBookingInput) > thiếu trường hoặc itemId không hợp lệ ({"itemId":0,"startDate":"2030-05-11","endDate":"2030-05-12"}) trả ERR-USR-005 (400) 0ms
+ ✓ tests/bookings-validation.test.ts > US-005 validation (parseCreateBookingInput) > AC-005-03: ngày bắt đầu trong quá khứ trả ERR-USR-002 (400) 0ms
+ ✓ tests/bookings-validation.test.ts > US-005 validation (parseCreateBookingInput) > AC-005-04: endDate < startDate hoặc ngày sai định dạng trả ERR-USR-003 (400) 0ms
+ ✓ tests/bookings-validation.test.ts > US-005 validation (parseCreateBookingInput) > AC-005-04: endDate < startDate hoặc ngày sai định dạng trả ERR-USR-003 (400) 0ms
+ ✓ tests/bookings-validation.test.ts > US-005 validation (parseCreateBookingInput) > AC-005-04: endDate < startDate hoặc ngày sai định dạng trả ERR-USR-003 (400) 0ms
+ ✓ tests/bookings-validation.test.ts > US-005 pricing helpers > đếm đúng số ngày thuê bao gồm cả ngày đầu và ngày cuối 0ms
+ ✓ tests/bookings-validation.test.ts > US-005 pricing helpers > chọn đúng bậc giá theo số ngày và tính cọc theo % giá trị thay thế có trần cap 0ms
+ ✓ tests/bookings-validation.test.ts > US-005 pricing helpers > trả cọc 0 khi không có DepositPolicy và trả null khi không khớp RateTier 0ms
+ ✓ tests/deposit-ledger.test.ts > append-only deposit service > records a full settlement with a deduction and release sharing an event key 54ms
+ ✓ tests/deposit-ledger.test.ts > append-only deposit service > rejects an outflow before a hold, an incorrect hold, and repeated holds 18ms
+ ✓ tests/deposit-ledger.test.ts > append-only deposit service > rejects a same-event release after an adjudication has already resolved the booking 23ms
+ ✓ tests/deposit-ledger.test.ts > append-only deposit service > rejects overspending, a duplicate event, and a partial void before inserting 17ms
+ ✓ tests/claim-access.test.ts > claim settlement access > blocks 'OWNER' from the queue, detail and settlement endpoint 4ms
+ ✓ tests/claim-access.test.ts > claim settlement access > blocks 'RENTER' from the queue, detail and settlement endpoint 1ms
+ ✓ tests/claim-access.test.ts > claim settlement access > blocks null from the queue, detail and settlement endpoint 2ms
+ ✓ tests/claim-access.test.ts > claim opening access > rejects 'ADMIN' before parsing the request 0ms
+ ✓ tests/claim-access.test.ts > claim opening access > rejects null before parsing the request 0ms
+ ✓ tests/deposit-cron-route.test.ts > deposit settlement cron route > fails closed when the cron secret is missing or too short 4ms
+ ✓ tests/deposit-cron-route.test.ts > deposit settlement cron route > requires the bearer token and invokes settlement for an authorized cron 3ms

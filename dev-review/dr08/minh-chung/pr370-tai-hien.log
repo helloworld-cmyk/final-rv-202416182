@@ -1,0 +1,34 @@
+RUN  v3.2.7 <worktree v2.0.0>
+
+stdout | tests/zz-dr08-pr370.test.ts > PR #370 · Admin hủy khẩn cấp > thông báo gửi cho hai bên và safetyCategory mặc định
+RENTER [["NTF-006","Chủ thiết bị đã hủy đơn thuê","Tiền thuê đủ điều kiện hoàn (mô phỏng): 1.000.000 ₫. Bạn đã nhận Voucher 10% cho đơn thuê tiếp theo."]]
+
+stdout | tests/zz-dr08-pr370.test.ts > PR #370 · Admin hủy khẩn cấp > thông báo gửi cho hai bên và safetyCategory mặc định
+OWNER [["NTF-005","Người thuê đã hủy đơn thuê","Người Thuê đã hủy đơn thuê \"Sony A7 IV\" (05/08/2030 – 06/08/2030)."]]
+
+stdout | tests/zz-dr08-pr370.test.ts > PR #370 · Admin hủy khẩn cấp > thông báo gửi cho hai bên và safetyCategory mặc định
+voucher rows: 0 | voucherIssued: false
+audit.detail: {"itemId":1,"reason":"Thiết bị lỗi pin, có nguy cơ cháy","status":"CANCELLED","strike":false,"faultParty":"NONE","previousStatus":"APPROVED","safetyCategory":"DANGEROUS_ITEM","releasedDepositVnd":6000000,"releasedCalendarDays":2,"rentalRefundPolicyVnd":1000000}
+
+stdout | tests/zz-dr08-pr370.test.ts > PR #370 · Admin hủy khẩn cấp > faultParty=RENTER có khác faultParty=NONE không
+[{"faultParty":"NONE","refund":1000000,"total":1000000,"strike":false,"voucher":false},{"faultParty":"RENTER","refund":1000000,"total":1000000,"strike":false,"voucher":false}]
+
+stdout | tests/zz-dr08-pr370.test.ts > PR #370 · Cờ xem xét khóa và mốc 48 giờ > số dòng owner.suspension_review_required sau 5 lần chủ đồ hủy
+strike counts: 1,2,3,4,5 | flag rows: 3
+{"threshold":3,"windowDays":30,"strikeCount":3,"strikeBookingIds":[4,5,6]}
+{"threshold":3,"windowDays":30,"strikeCount":4,"strikeBookingIds":[4,5,6,7]}
+{"threshold":3,"windowDays":30,"strikeCount":5,"strikeBookingIds":[4,5,6,7,8]}
+
+stdout | tests/zz-dr08-pr370.test.ts > PR #370 · Cờ xem xét khóa và mốc 48 giờ > mốc 48h tính từ 00:00Z, không phải 00:00 UTC+7
+còn đúng 48h theo giờ VN → 50% | now 2030-09-17T17:00:00Z | within48h false | refund 500000 / 500000
+
+stdout | tests/zz-dr08-pr370.test.ts > PR #370 · Cờ xem xét khóa và mốc 48 giờ > mốc 48h tính từ 00:00Z, không phải 00:00 UTC+7
+03:00 ngày nhận theo giờ VN, đã qua mốc → 0% | now 2030-09-23T20:00:00Z | within48h true | refund 250000 / 500000
+
+ ✓ tests/zz-dr08-pr370.test.ts (4 tests) 5089ms
+   ✓ PR #370 · Cờ xem xét khóa và mốc 48 giờ > số dòng owner.suspension_review_required sau 5 lần chủ đồ hủy  672ms
+
+ Test Files  1 passed (1)
+      Tests  4 passed (4)
+   Start at  20:27:41
+   Duration  6.79s (transform 381ms, setup 0ms, collect 787ms, tests 5.09s, environment 0ms, prepare 127ms)

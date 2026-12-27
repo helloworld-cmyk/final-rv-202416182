@@ -1,0 +1,100 @@
+-- Chạy trên DB test riêng (dr0304-db/gearloop_test). Mỗi thử nghiệm đều ROLLBACK.
+\set VERBOSITY terse
+SELECT b.id AS bid, i."ownerId" AS owner, b."depositVnd" AS dep, b."itemId" AS item, b."startDate" AS d
+  FROM "Booking" b JOIN "Item" i ON i.id=b."itemId" WHERE b.status='DEPOSIT_HELD' ORDER BY b.id LIMIT 1 \gset
+\echo booking :bid deposit :dep
+
+\echo '--- C1: hai DamageClaim cho cùng một booking'
+BEGIN;
+INSERT INTO "DamageClaim"("bookingId","openedById",reason,"amountRequestedVnd") VALUES (:bid,:owner,'a',1),(:bid,:owner,'b',1);
+SELECT count(*) AS claims_cung_booking FROM "DamageClaim" WHERE "bookingId"=:bid;
+ROLLBACK;
+
+\echo '--- C2: claim RESOLVED, trừ 2 tỷ, không người/thời điểm phân xử; số yêu cầu âm'
+BEGIN;
+INSERT INTO "DamageClaim"("bookingId","openedById",status,reason,"amountRequestedVnd","amountAwardedVnd")
+VALUES (:bid,:owner,'RESOLVED','',-5,2000000000) RETURNING status,"amountRequestedVnd","amountAwardedVnd","resolvedById","resolvedAt";
+ROLLBACK;
+
+\echo '--- C3: DepositPolicy 90% và 0%'
+BEGIN;
+UPDATE "DepositPolicy" SET percent=90 WHERE "itemId"=:item RETURNING percent;
+UPDATE "DepositPolicy" SET percent=0 WHERE "itemId"=:item RETURNING percent;
+ROLLBACK;
+
+\echo '--- C4: RELEASE vượt HOLD (trigger sổ cọc)'
+BEGIN;
+INSERT INTO "DepositLedger"("bookingId",type,"amountVnd","eventKey",reason) VALUES (:bid,'RELEASE',:dep+1,'x','x');
+ROLLBACK;
+\echo '--- C5: sửa dòng sổ cọc'
+BEGIN;
+UPDATE "DepositLedger" SET "amountVnd"=1 WHERE "bookingId"=:bid;
+ROLLBACK;
+\echo '--- C6: DEPOSIT_HELD thứ hai'
+BEGIN;
+INSERT INTO "DepositLedger"("bookingId",type,"amountVnd","eventKey",reason) VALUES (:bid,'DEPOSIT_HELD',1,'y','y');
+ROLLBACK;
+\echo '--- C7: đổi Booking.depositVnd'
+BEGIN;
+UPDATE "Booking" SET "depositVnd"=1 WHERE id=:bid;
+ROLLBACK;
+\echo '--- C8: trùng (itemId,date) trên CalendarDay'
+BEGIN;
+INSERT INTO "CalendarDay"("itemId",date,kind) VALUES (:item,:'d','FREE');
+ROLLBACK;
+
+-- ===== KẾT QUẢ (chạy 26/12/2026) =====
+booking 1 deposit 19250000
+--- C1: hai DamageClaim cho cùng một booking
+BEGIN
+INSERT 0 2
+ claims_cung_booking 
+---------------------
+                   2
+(1 row)
+
+ROLLBACK
+--- C2: claim RESOLVED, trừ 2 tỷ, không người/thời điểm phân xử; số yêu cầu âm
+BEGIN
+  status  | amountRequestedVnd | amountAwardedVnd | resolvedById | resolvedAt 
+----------+--------------------+------------------+--------------+------------
+ RESOLVED |                 -5 |       2000000000 |              | 
+(1 row)
+
+INSERT 0 1
+ROLLBACK
+--- C3: DepositPolicy 90% và 0%
+BEGIN
+ percent 
+---------
+      90
+(1 row)
+
+UPDATE 1
+ percent 
+---------
+       0
+(1 row)
+
+UPDATE 1
+ROLLBACK
+--- C4: RELEASE vượt HOLD (trigger sổ cọc)
+BEGIN
+ERROR:  Deposit outflow exceeds held balance
+ROLLBACK
+--- C5: sửa dòng sổ cọc
+BEGIN
+ERROR:  DepositLedger is append-only
+ROLLBACK
+--- C6: DEPOSIT_HELD thứ hai
+BEGIN
+ERROR:  Initial deposit must equal booking deposit and occur once
+ROLLBACK
+--- C7: đổi Booking.depositVnd
+BEGIN
+ERROR:  Booking money snapshots are immutable
+ROLLBACK
+--- C8: trùng (itemId,date) trên CalendarDay
+BEGIN
+ERROR:  duplicate key value violates unique constraint "CalendarDay_itemId_date_key"
+ROLLBACK

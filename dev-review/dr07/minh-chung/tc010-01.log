@@ -1,0 +1,48 @@
+Ngày chạy 2026-12-26 20:33:46 +0700
+Stack gl-test (http://localhost:4302), image gearloop-app build từ v2.0.0 (10b1095)
+login an@gearloop.local: RENTER
+login mai@gearloop.local: OWNER
+
+$ [an] POST /api/bookings {"itemId":1,"startDate":"2026-12-28","endDate":"2026-12-29","pickupPointId":1}
+{"data":{"id":1,"itemId":1,"itemTitle":"Máy ảnh Sony A7 III + lens 28-70mm","categoryName":"Máy ảnh & Quay phim","ownerName":"Mai — máy ảnh","renterId":4,"renterName":"Nguyễn Văn An","startDate":"2026-12-28","endDate":"2026-12-29","days":2,"status":"DEPOSIT_HELD","totalVnd":500000,"depositVnd":19250000,"heldDepositVnd":19250000,"refundedDepositVnd":0,"rentalRefundPolicyVnd":0,"voucherDiscountVnd":0,"appliedVoucherCode":null,"issuedVoucher":null,"createdAt":"2026-12-26T13:33:47.262Z","pickupPoint":{"id":1,"name":"Cổng Parabol — ĐH Bách khoa Hà Nội","address":"Số 1 Đại Cồ Việt","area":"Hai Bà Trưng, Hà Nội"}}}
+-> HTTP 200
+login an@gearloop.local: RENTER
+login mai@gearloop.local: OWNER
+
+$ [mai] POST /api/bookings/1/approve
+{"data":{"id":1,"itemId":1,"itemTitle":"Máy ảnh Sony A7 III + lens 28-70mm","categoryName":"Máy ảnh & Quay phim","ownerName":"Mai — máy ảnh","renterId":4,"renterName":"Nguyễn Văn An","startDate":"2026-12-28","endDate":"2026-12-29","days":2,"status":"APPROVED","totalVnd":500000,"depositVnd":19250000,"heldDepositVnd":19250000,"refundedDepositVnd":0,"rentalRefundPolicyVnd":0,"voucherDiscountVnd":0,"appliedVoucherCode":null,"issuedVoucher":null,"createdAt":"2026-12-26T13:33:47.262Z","pickupPoint":{"id":1,"name":"Cổng Parabol — ĐH Bách khoa Hà Nội","address":"Số 1 Đại Cồ Việt","area":"Hai Bà Trưng, Hà Nội"}}}
+-> HTTP 200
+
+$ [mai] GET /api/bookings/1/handover
+{"data":{"booking":{"id":1,"itemId":1,"itemTitle":"Máy ảnh Sony A7 III + lens 28-70mm","categoryId":1,"categoryName":"Máy ảnh & Quay phim","ownerId":2,"ownerName":"Mai — máy ảnh","renterId":4,"renterName":"Nguyễn Văn An","startDate":"2026-12-28","endDate":"2026-12-29","days":2,"status":"APPROVED","totalVnd":500000,"depositVnd":19250000,"heldDepositVnd":19250000,"pickupPoint":{"name":"Cổng Parabol — ĐH Bách khoa Hà Nội","address":"Số 1 Đại Cồ Việt","area":"Hai Bà Trưng, Hà Nội"},"returnedAt":null,"claimWindowHours":48,"autoReleaseDeadlineAt":null,"createdAt":"2026-12-26T13:33:47.262Z"},"checklistTemplate":[{"id":1,"label":"Cảm biến không bụi bẩn","required":true},{"id":2,"label":"Ống kính rõ nét, không nứt","required":true},{"id":3,"label":"Pin và sạc đầy đủ","required":true},{"id":4,"label":"Nút bấm/đuôi xoáy hoạt động","required":true},{"id":5,"label":"Tình trạng vỏ ngoài","required":true}],"pickupReport":null,"returnReport":null,"handoverOtc":{"pickup":{"issuedAt":"2026-12-26T13:35:11.804Z","usedAt":null,"counterpartyCode":"HZ6LCL"},"return":{"issuedAt":"2026-12-26T13:35:11.804Z","usedAt":null,"counterpartyCode":null}},"canSubmitPickup":false,"canSubmitReturn":false,"claim":null,"canOpenClaim":false}}
+-> HTTP 200
+
+$ [an] GET /api/bookings/1/handover
+{"data":{"booking":{"id":1,"itemId":1,"itemTitle":"Máy ảnh Sony A7 III + lens 28-70mm","categoryId":1,"categoryName":"Máy ảnh & Quay phim","ownerId":2,"ownerName":"Mai — máy ảnh","renterId":4,"renterName":"Nguyễn Văn An","startDate":"2026-12-28","endDate":"2026-12-29","days":2,"status":"APPROVED","totalVnd":500000,"depositVnd":19250000,"heldDepositVnd":19250000,"pickupPoint":{"name":"Cổng Parabol — ĐH Bách khoa Hà Nội","address":"Số 1 Đại Cồ Việt","area":"Hai Bà Trưng, Hà Nội"},"returnedAt":null,"claimWindowHours":48,"autoReleaseDeadlineAt":null,"createdAt":"2026-12-26T13:33:47.262Z"},"checklistTemplate":[{"id":1,"label":"Cảm biến không bụi bẩn","required":true},{"id":2,"label":"Ống kính rõ nét, không nứt","required":true},{"id":3,"label":"Pin và sạc đầy đủ","required":true},{"id":4,"label":"Nút bấm/đuôi xoáy hoạt động","required":true},{"id":5,"label":"Tình trạng vỏ ngoài","required":true}],"pickupReport":null,"returnReport":null,"handoverOtc":{"pickup":{"issuedAt":"2026-12-26T13:35:11.804Z","usedAt":null,"counterpartyCode":null},"return":{"issuedAt":"2026-12-26T13:35:11.804Z","usedAt":null,"counterpartyCode":null}},"canSubmitPickup":true,"canSubmitReturn":false,"claim":null,"canOpenClaim":false}}
+-> HTTP 200
+
+----
+Ngày chạy 2026-12-26 20:37:53 +0700
+TC-010-01 / AC-010-01 (booking 1)
+login an@gearloop.local: RENTER
+# 1) đúng như TC: checklist đủ + 1 ảnh + capturedAt, KHÔNG có OTC
+
+$ [an] POST /api/bookings/1/pickup {"capturedAt": "2026-12-26T13:37:53Z", "entries": [{"checklistItemId": 1, "state": "OK", "note": null, "photoUrl": "/api/uploads/condition-photos/27b71239-302d-4ba9-aed7-4db27c5d912c.png"}, {"checklistItemId": 2, "state": "OK", "note": null, "photoUrl": null}, {"checklistItemId": 3, "state": "OK", "note": null, "photoUrl": null}, {"checklistItemId": 4, "state": "OK", "note": null, "photoUrl": null}, {"checklistItemId": 5, "state": "OK", "note": null, "photoUrl": null}]}
+{"error":"Vui lòng điền đầy đủ các trường bắt buộc: Mã xác thực bàn giao (OTC).","code":"ERR-USR-005"}
+-> HTTP 400
+# 2) OTC sai
+
+$ [an] POST /api/bookings/1/pickup {"capturedAt": "2026-12-26T13:37:53Z", "entries": [{"checklistItemId": 1, "state": "OK", "note": null, "photoUrl": "/api/uploads/condition-photos/27b71239-302d-4ba9-aed7-4db27c5d912c.png"}, {"checklistItemId": 2, "state": "OK", "note": null, "photoUrl": null}, {"checklistItemId": 3, "state": "OK", "note": null, "photoUrl": null}, {"checklistItemId": 4, "state": "OK", "note": null, "photoUrl": null}, {"checklistItemId": 5, "state": "OK", "note": null, "photoUrl": null}], "otcCode": "AAAAAA"}
+{"error":"Vui lòng điền đầy đủ các trường bắt buộc: Mã OTC không hợp lệ cho lượt thuê này.","code":"ERR-USR-005"}
+-> HTTP 400
+# 3) OTC đúng (mã owner đang thấy)
+
+$ [an] POST /api/bookings/1/pickup {"capturedAt": "2026-12-26T13:37:53Z", "entries": [{"checklistItemId": 1, "state": "OK", "note": null, "photoUrl": "/api/uploads/condition-photos/27b71239-302d-4ba9-aed7-4db27c5d912c.png"}, {"checklistItemId": 2, "state": "OK", "note": null, "photoUrl": null}, {"checklistItemId": 3, "state": "OK", "note": null, "photoUrl": null}, {"checklistItemId": 4, "state": "OK", "note": null, "photoUrl": null}, {"checklistItemId": 5, "state": "OK", "note": null, "photoUrl": null}], "otcCode": "HZ6LCL"}
+{"data":{"booking":{"id":1,"itemId":1,"itemTitle":"Máy ảnh Sony A7 III + lens 28-70mm","categoryId":1,"categoryName":"Máy ảnh & Quay phim","ownerId":2,"ownerName":"Mai — máy ảnh","renterId":4,"renterName":"Nguyễn Văn An","startDate":"2026-12-28","endDate":"2026-12-29","days":2,"status":"PICKED_UP","totalVnd":500000,"depositVnd":19250000,"heldDepositVnd":19250000,"pickupPoint":{"name":"Cổng Parabol — ĐH Bách khoa Hà Nội","address":"Số 1 Đại Cồ Việt","area":"Hai Bà Trưng, Hà Nội"},"returnedAt":null,"claimWindowHours":48,"autoReleaseDeadlineAt":null,"createdAt":"2026-12-26T13:33:47.262Z"},"checklistTemplate":[{"id":1,"label":"Cảm biến không bụi bẩn","required":true},{"id":2,"label":"Ống kính rõ nét, không nứt","required":true},{"id":3,"label":"Pin và sạc đầy đủ","required":true},{"id":4,"label":"Nút bấm/đuôi xoáy hoạt động","required":true},{"id":5,"label":"Tình trạng vỏ ngoài","required":true}],"pickupReport":{"id":1,"phase":"PICKUP","note":null,"capturedAt":"2026-12-26T13:37:53.000Z","confirmedAt":"2026-12-26T13:37:54.352Z","otcUsedAt":"2026-12-26T13:37:54.352Z","createdAt":"2026-12-26T13:37:54.359Z","reporter":{"id":4,"fullName":"Nguyễn Văn An"},"entries":[{"id":1,"checklistItemId":1,"labelSnapshot":"Cảm biến không bụi bẩn","requiredSnapshot":true,"state":"OK","note":null,"photoUrl":"/api/uploads/condition-photos/27b71239-302d-4ba9-aed7-4db27c5d912c.png"},{"id":2,"checklistItemId":2,"labelSnapshot":"Ống kính rõ nét, không nứt","requiredSnapshot":true,"state":"OK","note":null,"photoUrl":null},{"id":3,"checklistItemId":3,"labelSnapshot":"Pin và sạc đầy đủ","requiredSnapshot":true,"state":"OK","note":null,"photoUrl":null},{"id":4,"checklistItemId":4,"labelSnapshot":"Nút bấm/đuôi xoáy hoạt động","requiredSnapshot":true,"state":"OK","note":null,"photoUrl":null},{"id":5,"checklistItemId":5,"labelSnapshot":"Tình trạng vỏ ngoài","requiredSnapshot":true,"state":"OK","note":null,"photoUrl":null}]},"returnReport":null,"handoverOtc":{"pickup":{"issuedAt":"2026-12-26T13:35:11.804Z","usedAt":"2026-12-26T13:37:54.352Z","counterpartyCode":null},"return":{"issuedAt":"2026-12-26T13:35:11.804Z","usedAt":null,"counterpartyCode":"7U35RL"}},"canSubmitPickup":false,"canSubmitReturn":false,"claim":null,"canOpenClaim":false}}
+-> HTTP 200
+# DB:
+ id |  status   | reports | ntf007_mai 
+----+-----------+---------+------------
+  1 | PICKED_UP |       1 |          1
+(1 row)
+

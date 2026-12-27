@@ -1,0 +1,6 @@
+## image gearloop-app, node v20.20.2, 8 CPU
+[prisma-count] #1 pid=18 at 81414 (/app/.next/server/app/_not-found/page.js:2:11775)
+[prisma-count] #2 pid=18 at 17470 (/app/.next/server/chunks/4156.js:1:8502)
+[prisma-count] #3 pid=18 at 42631 (/app/.next/server/middleware.js:418:65077)
+## kết nối từ app tới PostgreSQL sau tải đồng thời
+20 kết nối, state=idle

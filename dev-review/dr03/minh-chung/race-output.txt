@@ -1,0 +1,16 @@
+# v2.0.0 (10b1095), PostgreSQL 16 riêng (cổng 55436), chạy 26/12/2026
+# Cách chạy: chép dr0304-race.test.ts vào tests/ rồi: npx vitest run tests/dr0304-race.test.ts
+
+
+ RUN  v3.2.7 <rv-cnpm>/temp/dr/wt-dr0304
+
+stdout | tests/zz-dr0304-race.test.ts > DR03 race > R7: mã lỗi của người thua
+R7 {"1 thắng, thua nhận ERR-USR-001":10}
+
+ ✓ tests/zz-dr0304-race.test.ts > DR03 race > R7: mã lỗi của người thua 1103ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  20:36:45
+   Duration  1.83s (transform 214ms, setup 0ms, collect 343ms, tests 1.11s, environment 0ms, prepare 68ms)
+

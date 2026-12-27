@@ -1,0 +1,174 @@
+# Mã gốc 10b1095, chỉ chép file test của bản sửa, 26/12/2026 23:35
+# HEAD: 10b1095; blob của file test: 9e22c40ae057c902555b9a8a1b153611279c9942
+# git status (src/, prisma/): 
+$ DATABASE_URL=postgresql://***@localhost:55434/gearloop_test npx vitest run tests/handover-lifecycle.test.ts
+
+ RUN  v3.2.7 <rv-cnpm>/temp/dr/wt-before
+
+ ❯ tests/handover-lifecycle.test.ts (11 tests | 2 failed) 2782ms
+   ✓ E3-F1 (US-010) & E3-F2 (US-011): Giao nhận & biên bản tình trạng > AC-010-01 & AC-011-01 & AC-011-05: Renter nhận đồ -> PICKED_UP -> Owner trả đồ -> RETURNED (DB returnedAt + 48h auto-release) 210ms
+   ✓ E3-F1 (US-010) & E3-F2 (US-011): Giao nhận & biên bản tình trạng > AC-010-02 & AC-011-02: chặn khi biên bản thiếu mục/thiếu ảnh/NOT_OK thiếu ghi chú bằng ERR-USR-013 109ms
+   ✓ E3-F1 (US-010) & E3-F2 (US-011): Giao nhận & biên bản tình trạng > AC-010-03 & AC-011-03: chặn sai trạng thái (ERR-USR-016 / ERR-USR-017) 50ms
+   ✓ E3-F1 (US-010) & E3-F2 (US-011): Giao nhận & biên bản tình trạng > AC-010-05 & AC-011-06: chặn sai vai trò và người không sở hữu (ERR-USR-008) 95ms
+   ✓ E3-F1 (US-010) & E3-F2 (US-011): Giao nhận & biên bản tình trạng > AC-010-04 & AC-011-04: ghi nhận lỗi có sẵn (PICKUP NOT_OK) và hư hỏng mới (RETURN NOT_OK) để phân xử 117ms
+   ✓ E3-F1 (US-010) & E3-F2 (US-011): Giao nhận & biên bản tình trạng > tương tranh: hai yêu cầu PICKUP đồng thời chỉ có đúng một yêu cầu thành công 144ms
+   ✓ E3-F1 (US-010) & E3-F2 (US-011): Giao nhận & biên bản tình trạng > E4-F4-T4 (#290): trả bản sao điểm nhận đồ lúc đặt thuê, phân tách hiển thị OTC theo phiên đăng nhập và chặn người ngoài 65ms
+   ✓ E3-F1 (US-010) & E3-F2 (US-011): Giao nhận & biên bản tình trạng > E4-F4-T4 (#290): từ chối mã OTC sai, mã thuộc lượt thuê khác, mã dùng nhầm giai đoạn nhận/trả và mã đã dùng 216ms
+   ✓ E3-F1 (US-010) & E3-F2 (US-011): Giao nhận & biên bản tình trạng > E4-F4-T4 (#290): idempotency khi gửi lại yêu cầu nhận/trả đồ giữ nguyên dữ liệu UTC và chỉ phát đúng 1 NTF-007 / 1 NTF-008 116ms
+   × Một thiết bị chỉ nằm ở một lượt PICKED_UP > không giao cho lượt sau khi lượt trước chưa được ghi nhận trả 125ms
+     → promise resolved "{ booking: { id: 12, …(20) }, …(8) }" instead of rejecting
+   × Một thiết bị chỉ nằm ở một lượt PICKED_UP > hai lượt của cùng thiết bị nhận đồ đồng thời chỉ một lượt thành công 170ms
+     → expected [ { status: 'fulfilled', …(1) }, …(1) ] to have a length of 1 but got 2
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 2 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/handover-lifecycle.test.ts > Một thiết bị chỉ nằm ở một lượt PICKED_UP > không giao cho lượt sau khi lượt trước chưa được ghi nhận trả
+AssertionError: promise resolved "{ booking: { id: 12, …(20) }, …(8) }" instead of rejecting
+
+- Expected
++ Received
+
+- Error {
+-   "message": "rejected promise",
++ {
++   "booking": {
++     "autoReleaseDeadlineAt": null,
++     "categoryId": 1,
++     "categoryName": "Máy ảnh Handover",
++     "claimWindowHours": 48,
++     "createdAt": "2026-12-26T16:36:02.528Z",
++     "days": 1,
++     "depositVnd": 1000000,
++     "endDate": "2030-07-01",
++     "heldDepositVnd": 1000000,
++     "id": 12,
++     "itemId": 2,
++     "itemTitle": "Lều một người giữ",
++     "ownerId": 2,
++     "ownerName": "Chủ máy",
++     "pickupPoint": {
++       "address": "Số 1 Đại Cồ Việt",
++       "area": "Hai Bà Trưng, Hà Nội",
++       "name": "Tên mới sau khi đặt",
++     },
++     "renterId": 5,
++     "renterName": "Người thuê B",
++     "returnedAt": null,
++     "startDate": "2030-07-01",
++     "status": "PICKED_UP",
++     "totalVnd": 100000,
++   },
++   "canOpenClaim": false,
++   "canSubmitPickup": false,
++   "canSubmitReturn": false,
++   "checklistTemplate": [
++     {
++       "id": 1,
++       "label": "Cảm biến không bụi",
++       "required": true,
++     },
++     {
++       "id": 2,
++       "label": "Tình trạng vỏ ngoài",
++       "required": true,
++     },
++     {
++       "id": 3,
++       "label": "Pin và sạc đầy đủ",
++       "required": true,
++     },
++   ],
++   "claim": null,
++   "handoverOtc": {
++     "pickup": {
++       "counterpartyCode": null,
++       "issuedAt": "2026-12-26T16:36:02.545Z",
++       "usedAt": "2030-07-10T09:30:00.000Z",
++     },
++     "return": {
++       "counterpartyCode": "ZWQ44H",
++       "issuedAt": "2026-12-26T16:36:02.545Z",
++       "usedAt": null,
++     },
++   },
++   "pickupReport": {
++     "capturedAt": "2030-07-10T09:20:00.000Z",
++     "confirmedAt": "2030-07-10T09:30:00.000Z",
++     "createdAt": "2026-12-26T16:36:02.591Z",
++     "entries": [
++       {
++         "checklistItemId": 1,
++         "id": 37,
++         "labelSnapshot": "Cảm biến không bụi",
++         "note": null,
++         "photoUrl": "/api/uploads/condition-photos/6d94b4e1-5b41-4389-8fc3-225dda80cd97.jpg",
++         "requiredSnapshot": true,
++         "state": "OK",
++       },
++       {
++         "checklistItemId": 2,
++         "id": 38,
++         "labelSnapshot": "Tình trạng vỏ ngoài",
++         "note": null,
++         "photoUrl": null,
++         "requiredSnapshot": true,
++         "state": "OK",
++       },
++       {
++         "checklistItemId": 3,
++         "id": 39,
++         "labelSnapshot": "Pin và sạc đầy đủ",
++         "note": null,
++         "photoUrl": null,
++         "requiredSnapshot": true,
++         "state": "OK",
++       },
++     ],
++     "id": 13,
++     "note": null,
++     "otcUsedAt": "2030-07-10T09:30:00.000Z",
++     "phase": "PICKUP",
++     "reporter": {
++       "fullName": "Người thuê B",
++       "id": 5,
++     },
++   },
++   "returnReport": null,
+  }
+
+ ❯ tests/handover-lifecycle.test.ts:1086:26
+    1084|     const second = await preparePickup(today.id, otherRenterId);
+    1085| 
+    1086|     await expect(second()).rejects.toMatchObject({ code: "ERR-SYS-002"…
+       |                          ^
+    1087|     expect(await pickedUpCount(item.id)).toBe(1);
+    1088|     expect((await db.booking.findUniqueOrThrow({ where: { id: today.id…
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/2]⎯
+
+ FAIL  tests/handover-lifecycle.test.ts > Một thiết bị chỉ nằm ở một lượt PICKED_UP > hai lượt của cùng thiết bị nhận đồ đồng thời chỉ một lượt thành công
+AssertionError: expected [ { status: 'fulfilled', …(1) }, …(1) ] to have a length of 1 but got 2
+
+- Expected
++ Received
+
+- 1
++ 2
+
+ ❯ tests/handover-lifecycle.test.ts:1113:61
+    1111|     const results = await Promise.allSettled(attempts.map((attempt) =>…
+    1112| 
+    1113|     expect(results.filter((r) => r.status === "fulfilled")).toHaveLeng…
+       |                                                             ^
+    1114|     expect(await pickedUpCount(item.id)).toBe(1);
+    1115|   });
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[2/2]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  2 failed | 9 passed (11)
+   Start at  23:35:58
+   Duration  4.35s (transform 203ms, setup 0ms, collect 665ms, tests 2.78s, environment 0ms, prepare 42ms)
+
+exit=1

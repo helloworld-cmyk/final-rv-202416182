@@ -1,0 +1,267 @@
+From 3260dcc706eba357b78ba1d9eea70cc7e92e075e Mon Sep 17 00:00:00 2001
+From: Duy Ha <duyha@gmail.com>
+Date: Sat, 26 Dec 2026 20:57:39 +0700
+Subject: [PATCH 1/3] =?UTF-8?q?fix(deposits):=20t=E1=BB=B1=20nh=E1=BA=A3?=
+ =?UTF-8?q?=20c=E1=BB=8Dc=20qu=C3=A1=20h=E1=BA=A1n=20tr=C3=AAn=20b?=
+ =?UTF-8?q?=E1=BA=A3n=20ch=E1=BA=A1y=20Node=20kh=C3=B4ng=20c=C3=B3=20Verce?=
+ =?UTF-8?q?l=20Cron?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bản triển khai Docker Compose/Codespaces không có bộ lập lịch nào gọi
+/api/cron/deposits (route còn trả 500 vì thiếu CRON_SECRET), nên đơn RETURNED
+quá 48 giờ không bao giờ CLOSED và cọc bị giữ mãi (E-R4, BR-009-02).
+
+Server Node tự chạy settleDueDeposits khi khởi động và lặp mỗi phút qua
+instrumentation.ts. Trên Vercel vẫn dùng Cron như cũ; /deposits vẫn chỉ đọc.
+---
+ docs/guides/setup.md                     |   4 +
+ src/instrumentation.ts                   |  13 ++
+ src/server/services/deposit-scheduler.ts |  39 ++++++
+ tests/deposit-auto-release.test.ts       | 152 +++++++++++++++++++++++
+ 4 files changed, 208 insertions(+)
+ create mode 100644 src/instrumentation.ts
+ create mode 100644 src/server/services/deposit-scheduler.ts
+ create mode 100644 tests/deposit-auto-release.test.ts
+
+diff --git a/docs/guides/setup.md b/docs/guides/setup.md
+index 60eaa40..1e9160a 100644
+--- a/docs/guides/setup.md
++++ b/docs/guides/setup.md
+@@ -87,6 +87,10 @@ một secret ngẫu nhiên riêng; không dùng giá trị placeholder. Lịch m
+ gói Vercel Pro. Không tự gọi route trong môi trường local nếu chưa cấu hình
+ `CRON_SECRET`.
+ 
++Bản chạy bằng Node (Docker Compose, Codespaces, `npm start`, `npm run dev`)
++không có Vercel Cron nên server tự tất toán cọc quá hạn ngay khi khởi động và lặp
++lại mỗi phút (`src/instrumentation.ts`), không cần `CRON_SECRET`.
++
+ Compose đặt `AUTH_TRUST_HOST=true` cho app production trong môi trường Docker
+ local; thiếu cấu hình này Auth.js trả lỗi `UntrustedHost` khi đọc session hoặc
+ đăng nhập. Session dùng thời lượng 8 giờ theo ADR-008.
+diff --git a/src/instrumentation.ts b/src/instrumentation.ts
+new file mode 100644
+index 0000000..8dbe966
+--- /dev/null
++++ b/src/instrumentation.ts
+@@ -0,0 +1,13 @@
++/**
++ * Next.js gọi register() một lần khi tiến trình server khởi động.
++ *
++ * Trên Vercel, cọc quá hạn được tất toán bởi Cron gọi GET /api/cron/deposits (vercel.json).
++ * Bản chạy bằng Node (Docker Compose, Codespaces, `npm start`) không có Cron đó nên server
++ * tự lên lịch trong tiến trình.
++ */
++export async function register() {
++  if (process.env.NEXT_RUNTIME === "nodejs" && !process.env.VERCEL) {
++    const { startDepositScheduler } = await import("./server/services/deposit-scheduler");
++    startDepositScheduler();
++  }
++}
+diff --git a/src/server/services/deposit-scheduler.ts b/src/server/services/deposit-scheduler.ts
+new file mode 100644
+index 0000000..9be3d6a
+--- /dev/null
++++ b/src/server/services/deposit-scheduler.ts
+@@ -0,0 +1,39 @@
++import { settleDueDeposits } from "./deposit-history.service";
++
++export const DEPOSIT_SCHEDULE_INTERVAL_MS = 60_000;
++
++let timer: NodeJS.Timeout | undefined;
++let running = false;
++
++async function runSettlement() {
++  if (running) return;
++  running = true;
++  try {
++    const result = await settleDueDeposits();
++    if (result.settledCount > 0) {
++      console.info("[deposits-scheduler] completed", { at: new Date().toISOString(), ...result });
++    }
++  } catch (error) {
++    console.error("[deposits-scheduler] failed", error);
++  } finally {
++    running = false;
++  }
++}
++
++/**
++ * E-R4 / BR-009-02: thay cho Vercel Cron trên server Node chạy lâu dài.
++ * Chạy ngay khi khởi động rồi lặp mỗi phút. Nhiều tiến trình cùng chạy vẫn an toàn vì
++ * `settleDueDeposits` khóa từng booking và chỉ ghi một bút toán cho mỗi đơn.
++ */
++export function startDepositScheduler() {
++  if (timer) return;
++  console.info("[deposits-scheduler] started", { intervalMs: DEPOSIT_SCHEDULE_INTERVAL_MS });
++  timer = setInterval(() => void runSettlement(), DEPOSIT_SCHEDULE_INTERVAL_MS);
++  timer.unref();
++  void runSettlement();
++}
++
++export function stopDepositScheduler() {
++  clearInterval(timer);
++  timer = undefined;
++}
+diff --git a/tests/deposit-auto-release.test.ts b/tests/deposit-auto-release.test.ts
+new file mode 100644
+index 0000000..397391d
+--- /dev/null
++++ b/tests/deposit-auto-release.test.ts
+@@ -0,0 +1,152 @@
++import { randomUUID } from "node:crypto";
++import { spawnSync } from "node:child_process";
++import { existsSync } from "node:fs";
++import path from "node:path";
++import { PrismaClient } from "@prisma/client";
++import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
++import { requireTestDatabaseUrl } from "./helpers/test-database";
++
++// E-R4 / BR-009-02 (#284): bản Node chạy lâu dài (Docker Compose, npm start) không có Vercel Cron,
++// nên server phải tự nhả cọc quá hạn, không cần ai mở trang hay gọi route.
++
++const schema = `auto_release_${randomUUID().replaceAll("-", "")}`;
++const DEPOSIT_VND = 1_000_000;
++
++let adminDb: PrismaClient;
++let db: PrismaClient;
++let ownerId: number;
++let renterId: number;
++let itemId: number;
++
++beforeAll(async () => {
++  const url = requireTestDatabaseUrl();
++  adminDb = new PrismaClient({ datasources: { db: { url: url.toString() } } });
++  await adminDb.$executeRawUnsafe(`CREATE SCHEMA "${schema}"`);
++  url.searchParams.set("schema", schema);
++  const migration = spawnSync(
++    process.execPath,
++    ["node_modules/prisma/build/index.js", "migrate", "deploy"],
++    { env: { ...process.env, DATABASE_URL: url.toString() }, encoding: "utf8" },
++  );
++  if (migration.status !== 0) {
++    throw new Error(`Cannot deploy migrations to isolated test schema: ${migration.stderr}`);
++  }
++  db = new PrismaClient({ datasources: { db: { url: url.toString() } } });
++  // Prisma client của ứng dụng đọc DATABASE_URL khi được import lần đầu (trong register()).
++  vi.stubEnv("DATABASE_URL", url.toString());
++
++  await db.policySetting.create({ data: { key: "claim_window_hours", value: "48" } });
++  const user = (role: "OWNER" | "RENTER") =>
++    db.user.create({
++      data: { email: `${role.toLowerCase()}@auto-release.test`, passwordHash: "unused", fullName: role, role },
++    });
++  ownerId = (await user("OWNER")).id;
++  renterId = (await user("RENTER")).id;
++  const category = await db.category.create({ data: { name: "Auto release" } });
++  const item = await db.item.create({
++    data: { ownerId, categoryId: category.id, title: "Máy ảnh", replacementValueVnd: 10_000_000 },
++  });
++  itemId = item.id;
++}, 60_000);
++
++afterAll(async () => {
++  const job = path.resolve(__dirname, "../src/server/services/deposit-scheduler.ts");
++  if (existsSync(job)) (await import(/* @vite-ignore */ job)).stopDepositScheduler();
++  vi.useRealTimers();
++  vi.unstubAllEnvs();
++  await db?.$disconnect();
++  await adminDb?.$executeRawUnsafe(`DROP SCHEMA IF EXISTS "${schema}" CASCADE`);
++  await adminDb?.$disconnect();
++});
++
++/** returnedAt do DB ghi và trigger chặn sửa: tắt tạm trigger trong schema test để giả lập giờ đã trôi. */
++async function passHours(bookingId: number, hours: number) {
++  await db.$transaction([
++    db.$executeRawUnsafe(`ALTER TABLE "${schema}"."Booking" DISABLE TRIGGER "Booking_check_links"`),
++    db.$executeRawUnsafe(
++      `UPDATE "${schema}"."Booking" SET "returnedAt" = "returnedAt" - interval '${hours} hours' WHERE id = ${bookingId}`,
++    ),
++    db.$executeRawUnsafe(`ALTER TABLE "${schema}"."Booking" ENABLE TRIGGER "Booking_check_links"`),
++  ]);
++}
++
++async function createReturnedBooking(startDate: string, hoursSinceReturn: number) {
++  const booking = await db.booking.create({
++    data: {
++      itemId,
++      renterId,
++      startDate: new Date(startDate),
++      endDate: new Date(startDate),
++      totalVnd: 300_000,
++      depositVnd: DEPOSIT_VND,
++    },
++  });
++  await db.depositLedger.create({
++    data: {
++      bookingId: booking.id,
++      type: "DEPOSIT_HELD",
++      amountVnd: DEPOSIT_VND,
++      eventKey: `booking:${booking.id}:hold`,
++      reason: "Giữ cọc khi tạo yêu cầu thuê",
++    },
++  });
++  await db.booking.update({ where: { id: booking.id }, data: { status: "RETURNED" } });
++  await passHours(booking.id, hoursSinceReturn);
++  return booking.id;
++}
++
++async function statusOf(bookingId: number) {
++  return (await db.booking.findUniqueOrThrow({ where: { id: bookingId }, select: { status: true } })).status;
++}
++
++const ledgerOf = (bookingId: number) =>
++  db.depositLedger.findMany({
++    where: { bookingId },
++    orderBy: { id: "asc" },
++    select: { type: true, amountVnd: true },
++  });
++
++// Next.js gọi register() trong src/instrumentation.ts một lần khi tiến trình server khởi động.
++// Đường dẫn dạng biến để cùng file test này chạy được cả trên bản chưa có file đó.
++async function startServerProcess() {
++  const hook = path.resolve(__dirname, "../src/instrumentation.ts");
++  if (!existsSync(hook)) return;
++  const { register } = await import(/* @vite-ignore */ hook);
++  await register();
++}
++
++describe("tự nhả cọc trên bản triển khai không dùng Vercel Cron", () => {
++  it("nhả cọc đơn đã trả quá 48 giờ sau khi server khởi động, không cần request nào", async () => {
++    const due = await createReturnedBooking("2030-01-01", 49);
++    const notDue = await createReturnedBooking("2030-01-02", 47);
++
++    vi.stubEnv("NEXT_RUNTIME", "nodejs");
++    vi.stubEnv("VERCEL", "");
++    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
++    await startServerProcess();
++
++    await vi.waitFor(async () => expect(await statusOf(due)).toBe("CLOSED"), { timeout: 10_000, interval: 200 });
++    expect(await ledgerOf(due)).toEqual([
++      { type: "DEPOSIT_HELD", amountVnd: DEPOSIT_VND },
++      { type: "RELEASE", amountVnd: DEPOSIT_VND },
++    ]);
++    const notified = await db.notification.findMany({ where: { bookingId: due, code: "NTF-009" } });
++    expect(notified.map((n) => n.userId).sort()).toEqual([ownerId, renterId].sort());
++
++    // Chưa đủ 48 giờ thì giữ nguyên.
++    expect(await statusOf(notDue)).toBe("RETURNED");
++    expect(await ledgerOf(notDue)).toEqual([{ type: "DEPOSIT_HELD", amountVnd: DEPOSIT_VND }]);
++
++    // Đến hạn sau khi server đã chạy: lượt lịch kế tiếp xử lý, mỗi đơn đúng một RELEASE.
++    await passHours(notDue, 2);
++    await vi.waitFor(
++      async () => {
++        await vi.advanceTimersByTimeAsync(60_000);
++        expect(await statusOf(notDue)).toBe("CLOSED");
++      },
++      { timeout: 10_000, interval: 200 },
++    );
++    expect((await ledgerOf(notDue)).filter((e) => e.type === "RELEASE")).toHaveLength(1);
++    expect((await ledgerOf(due)).filter((e) => e.type === "RELEASE")).toHaveLength(1);
++  });
++});
+-- 
+2.52.0
+

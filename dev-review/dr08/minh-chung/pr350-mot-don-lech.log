@@ -1,0 +1,14 @@
+RUN  v3.2.7 <worktree v2.0.0>
+
+stdout | tests/zz-dr08-pr350.test.ts > PR #350 · một đơn lệch sổ cọc chặn cả mẻ tất toán > đơn đến hạn phía sau không được RELEASE
+lần 1: throw ERR-SYS-001 [{"id":1,"status":"RETURNED","ledgerEntries":[{"type":"DEPOSIT_HELD","amountVnd":600000},{"type":"RELEASE","amountVnd":1000}]},{"id":2,"status":"RETURNED","ledgerEntries":[{"type":"DEPOSIT_HELD","amountVnd":600000}]}]
+
+stdout | tests/zz-dr08-pr350.test.ts > PR #350 · một đơn lệch sổ cọc chặn cả mẻ tất toán > đơn đến hạn phía sau không được RELEASE
+lần 2: throw ERR-SYS-001 [{"id":1,"status":"RETURNED","ledgerEntries":[{"type":"DEPOSIT_HELD","amountVnd":600000},{"type":"RELEASE","amountVnd":1000}]},{"id":2,"status":"RETURNED","ledgerEntries":[{"type":"DEPOSIT_HELD","amountVnd":600000}]}]
+
+ ✓ tests/zz-dr08-pr350.test.ts (1 test) 1353ms
+
+ Test Files  1 passed (1)
+      Tests  1 passed (1)
+   Start at  20:39:30
+   Duration  1.84s (transform 135ms, setup 0ms, collect 218ms, tests 1.35s, environment 0ms, prepare 40ms)

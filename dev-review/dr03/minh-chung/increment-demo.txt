@@ -1,0 +1,42 @@
+# Increment v2.0.0 đang chạy (stack demo, cổng 4300 và gearloop-db-1), đọc ngày 26/12/2026. Chỉ GET và SELECT.
+
+## 1. curl -s http://localhost:4300/api/items/5   (công khai, không đăng nhập; chỉ giữ các trường liên quan)
+{"id": 5, "title": "Máy ảnh Sony A7 III + lens 28-70mm", "replacementValueVnd": 55000000, "rateTiers": [{"id": 10, "minDays": 1, "maxDays": 2, "pricePerDayVnd": 250000}, {"id": 11, "minDays": 3, "maxDays": 6, "pricePerDayVnd": 200000}, {"id": 12, "minDays": 7, "maxDays": null, "pricePerDayVnd": 150000}], "deposit": {"percent": 35, "amountVnd": 19250000}, "pickupPoints": [{"id": 4, "name": "Cổng Parabol — ĐH Bách khoa Hà Nội", "publicAddress": "Số 1 Đại Cồ Việt", "area": "Hai Bà Trưng, Hà Nội", "note": "Gặp tại sảnh bảo vệ gần cổng Parabol"}, {"id": 5, "name": "Sảnh A — Vincom Center Bà Triệu", "publicAddress": "191 Bà Triệu", "area": "Hai Bà Trưng, Hà Nội", "note": "Gặp tại khu vực ghế chờ tầng 1 sảnh A"}]}
+
+## 2. curl -s http://localhost:4300/items/5   (HTML server trả về, đã bỏ thẻ; đoạn quanh mục Tiền cọc)
+ thuê Giá thuê/ngày Từ 1 đến 2 ngày 250.000 ₫ Từ 3 đến 6 ngày 200.000 ₫ Từ 7 ngày trở lên 150.000 ₫ Tiền cọc Tỷ lệ cọc 35% Số tiền cọc 19.250.000 ₫ Giá trị thay thế 55.000.000 ₫ Khung ngày còn trống Các khoảng ngày chưa có booking
+
+## 3. docker exec gearloop-db-1 psql -U gearloop -d gearloop   (lượt thuê có sẵn trên stack demo)
+ id | itemId |  status  | startDate  |  endDate   | totalVnd | depositVnd | pickupPointId 
+----+--------+----------+------------+------------+----------+------------+---------------
+  1 |      5 | RETURNED | 2026-12-26 | 2026-12-27 |   500000 |   19250000 |             4
+(1 row)
+
+ bookingId |     type     | amountVnd |    eventKey    
+-----------+--------------+-----------+----------------
+         1 | DEPOSIT_HELD |  19250000 | booking:1:hold
+(1 row)
+
+  kind  | count 
+--------+-------
+ BOOKED |     2
+(1 row)
+
+     action     |                                                                                                                                         detail                                                                                                                                         
+----------------+----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ booking.create | {"days": 2, "itemId": 5, "status": "DEPOSIT_HELD", "endDate": "2026-12-27", "totalVnd": 500000, "startDate": "2026-12-26", "depositVnd": 19250000, "depositPercent": 35, "pricePerDayVnd": 250000, "appliedVoucherId": null, "voucherDiscountVnd": 0, "totalVndBeforeVoucher": 500000}
+(1 row)
+
+  code   | count 
+---------+-------
+ NTF-001 |     1
+ NTF-002 |     1
+ NTF-007 |     1
+ NTF-008 |     1
+(4 rows)
+
+ claims 
+--------
+      0
+(1 row)
+

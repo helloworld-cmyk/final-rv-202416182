@@ -1,0 +1,9 @@
+# Bản đã sửa (DR11): build từ worktree wt-fix, cổng và volume riêng.
+services:
+  db:
+    ports: !override
+      - "127.0.0.1:55446:5432"
+  app:
+    image: gearloop-app-fix
+    ports: !override
+      - "127.0.0.1:4313:3000"

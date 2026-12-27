@@ -1,0 +1,5 @@
+BEFORE {"bell_badge": "2", "bell_aria": "Thông báo (2 chưa đọc)", "center_filter": "Chưa đọc (2)"}
+AFTER  {"bell_badge": "1", "bell_aria": "Thông báo (1 chưa đọc)", "center_filter": "Chưa đọc (1)"}
+MARKER no-reload
+EVENT  {"unreadCount": 1, "notification.id": 2, "notification.isRead": true}
+REQUESTS ['POST /api/notifications/2/read']

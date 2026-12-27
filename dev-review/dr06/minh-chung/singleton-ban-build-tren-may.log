@@ -1,0 +1,8 @@
+## bản build trên máy, client.ts giữ nguyên (10b1095), node v22.21.1, 8 CPU
+[prisma-count] #1 pid=91348 at 81414 (.next/server/app/_not-found/page.js:2:11674)
+[prisma-count] #2 pid=91348 at 24507 (.next/server/chunks/6775.js:1:17064)
+[prisma-count] #3 pid=91348 at 9317 (.next/server/middleware.js:404:65077)
+## kết nối tới PostgreSQL trước tải
+1 kết nối, state=idle
+## sau tải (150 lượt x 3 request đồng thời)
+20 kết nối, state=idle

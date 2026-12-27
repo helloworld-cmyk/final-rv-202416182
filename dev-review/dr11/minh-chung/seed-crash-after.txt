@@ -1,0 +1,19 @@
+# Bản đã sửa: image gearloop-app-fix d95cd4260b42 build từ commit 1b26793, stack gl-fix http://localhost:4313, DB mới, 27/12/2026 10:12
+=== 1. an@ lưu một cảnh báo tìm kiếm (thao tác bình thường, US-014)
+ alerts | bookings | ledger | audits | items 
+--------+----------+--------+--------+-------
+      1 |        0 |      0 |      0 |     4
+(1 row)
+=== 2. docker compose restart app
+   container app: running (mã thoát 0); GET /api/health: 200
+=== 3. docker compose up -d --no-build
+   container app: running (mã thoát 0); GET /api/health: 200
+=== 4. Log khởi động (từ sau bước 2, 9 dòng cuối liên quan)
+Skip seed: existing booking/ledger/audit/saved-search data is preserved.
+[deposits-scheduler] started { intervalMs: 60000 }
+ ✓ Ready in 414ms
+ alerts | bookings | ledger | audits | items 
+--------+----------+--------+--------+-------
+      1 |        0 |      0 |      0 |     4
+(1 row)
+KẾT QUẢ: PASS (app khởi động lại được)

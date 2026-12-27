@@ -1,0 +1,24 @@
+# Bản giao nộp: image gearloop-app 4a01afb18d8f (commit 10b1095), stack gl-bug http://localhost:4301, DB mới, 27/12/2026 10:23
+=== 1. Chủ đồ đăng tin #5, chưa có booking nào
+                                                                           items                                                                            | bookings | ledger | audits 
+------------------------------------------------------------------------------------------------------------------------------------------------------------+----------+--------+--------
+ 1: Máy ảnh Sony A7 III + lens 28-70mm | 2: Máy quay DJI Osmo Pocket 3 | 3: Lều cắm trại 4 người | 4: Bếp du lịch + bình gas mini | 5: Máy chiếu mini thử 1 |        0 |      0 |      0
+(1 row)
+--- chạy: docker compose down && up -d   (README.md: "dừng, GIỮ dữ liệu")
+                                                              items                                                               | bookings | ledger | audits 
+----------------------------------------------------------------------------------------------------------------------------------+----------+--------+--------
+ 6: Máy ảnh Sony A7 III + lens 28-70mm | 7: Máy quay DJI Osmo Pocket 3 | 8: Lều cắm trại 4 người | 9: Bếp du lịch + bình gas mini |        0 |      0 |      0
+(1 row)
+KẾT QUẢ: FAIL (tin vừa đăng đã mất)
+=== 2. Chủ đồ đăng tin #10, chưa có booking nào
+                                                                            items                                                                            | bookings | ledger | audits 
+-------------------------------------------------------------------------------------------------------------------------------------------------------------+----------+--------+--------
+ 6: Máy ảnh Sony A7 III + lens 28-70mm | 7: Máy quay DJI Osmo Pocket 3 | 8: Lều cắm trại 4 người | 9: Bếp du lịch + bình gas mini | 10: Máy chiếu mini thử 2 |        0 |      0 |      0
+(1 row)
+--- chạy: docker compose restart app
+                                                                items                                                                 | bookings | ledger | audits 
+--------------------------------------------------------------------------------------------------------------------------------------+----------+--------+--------
+ 11: Máy ảnh Sony A7 III + lens 28-70mm | 12: Máy quay DJI Osmo Pocket 3 | 13: Lều cắm trại 4 người | 14: Bếp du lịch + bình gas mini |        0 |      0 |      0
+(1 row)
+KẾT QUẢ: FAIL (tin vừa đăng đã mất)
+app-1  | ✔ Seed xong: 6 users (1 admin, 2 owners, 3 renters), 3 categories, 3 pickup points, 4 items, 240 calendar days, 3 PolicySettings. Admin: admin@gearloop.local / demo123

@@ -1,0 +1,118 @@
+From f48060dbaa5015b27ba63b1d892473986e8f7298 Mon Sep 17 00:00:00 2001
+From: Duy Ha <duyha@gmail.com>
+Date: Sat, 26 Dec 2026 21:03:52 +0700
+Subject: [PATCH 2/3] =?UTF-8?q?fix(seed):=20kh=C3=B4ng=20wipe=20khi=20?=
+ =?UTF-8?q?=C4=91=C3=A3=20c=C3=B3=20c=E1=BA=A3nh=20b=C3=A1o=20t=C3=ACm=20k?=
+ =?UTF-8?q?i=E1=BA=BFm=20=C4=91=C3=A3=20l=C6=B0u?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+Bản cài mới chưa có booking: Renter lưu một cảnh báo tìm kiếm (US-014) rồi
+container khởi động lại thì seed wipe vướng khóa ngoại
+SavedSearchAlert_renterId_fkey, thoát mã 1 và app không bao giờ lên lại.
+PR #389 thêm hai bảng cảnh báo nhưng không cập nhật seed.
+
+Cảnh báo là dữ liệu do người dùng tạo nên được tính vào điều kiện bỏ qua seed,
+giống booking/ledger/audit.
+---
+ Dockerfile           |  2 +-
+ docs/guides/setup.md |  2 +-
+ src/db/seed.ts       | 10 ++++++----
+ tests/seed.test.ts   | 14 ++++++++++++--
+ 4 files changed, 20 insertions(+), 8 deletions(-)
+
+diff --git a/Dockerfile b/Dockerfile
+index cd8a1e6..72f15e1 100644
+--- a/Dockerfile
++++ b/Dockerfile
+@@ -17,6 +17,6 @@ EXPOSE 3000
+ 
+ # Giống MedBook: lần chạy đầu tự tạo schema và nạp dữ liệu mẫu. Có prisma/migrations
+ # → migrate deploy; chưa có (trước GL-104) → db push để container vẫn lên được.
+-# Seed bỏ qua và exit 0 nếu có booking/ledger/audit; dữ liệu nghiệp vụ được giữ lại.
++# Seed bỏ qua và exit 0 nếu có booking/ledger/audit/cảnh báo tìm kiếm; dữ liệu nghiệp vụ được giữ lại.
+ # Nếu chỉ có dữ liệu mẫu, wipe + seed chạy trong một transaction.
+ CMD ["sh", "-c", "if [ -d prisma/migrations ]; then npx prisma migrate deploy; else npx prisma db push --skip-generate; fi && npm run db:seed && npm run start"]
+diff --git a/docs/guides/setup.md b/docs/guides/setup.md
+index 1e9160a..b38f494 100644
+--- a/docs/guides/setup.md
++++ b/docs/guides/setup.md
+@@ -154,7 +154,7 @@ không mock; Vitest chạy tuần tự vì dùng chung database. Phạm vi từn
+ 
+ - Thứ tự bắt buộc: `npm run db:deploy` (`prisma migrate deploy`) **trước** `npm run db:seed`. Migration cài CHECK, partial unique index và trigger mà `db push` không tạo — không dùng `db push` để đồng bộ schema.
+ - Docker tự lo: lệnh khởi động container chạy `migrate deploy` rồi seed trước khi mở cổng app.
+-- Seed giữ dữ liệu nghiệp vụ: trước khi wipe, seed kiểm tra `Booking`, `DepositLedger`, `AuditLog`; còn dữ liệu ở bất kỳ bảng nào thì bỏ qua và exit 0 để app tiếp tục chạy. Khi cả ba bảng trống, dữ liệu mẫu được tạo lại trong một transaction SERIALIZABLE; lỗi giữa chừng rollback toàn bộ và `CalendarDay` được xoá trước `Booking`. Không vô hiệu trigger append-only của ledger/audit để seed.
++- Seed giữ dữ liệu nghiệp vụ: trước khi wipe, seed kiểm tra `Booking`, `DepositLedger`, `AuditLog`, `SavedSearchAlert`; còn dữ liệu ở bất kỳ bảng nào thì bỏ qua và exit 0 để app tiếp tục chạy. Khi cả bốn bảng trống, dữ liệu mẫu được tạo lại trong một transaction SERIALIZABLE; lỗi giữa chừng rollback toàn bộ và `CalendarDay` được xoá trước `Booking`. Không vô hiệu trigger append-only của ledger/audit để seed.
+ - Không reset DB dùng chung. `npm run db:reset` (xoá sạch dữ liệu + migrate + seed lại) và `make reset` (xoá Docker volume) chỉ dùng cho database local có thể mất dữ liệu, là thao tác riêng có chủ đích; `db:reset` tự từ chối `DATABASE_URL` không trỏ tới database local, `NODE_ENV=production` (từ shell hoặc `.env`), và `.env` khai báo trùng `DATABASE_URL`/`NODE_ENV`; script đọc `.env` bằng `process.loadEnvFile` nên cần **Node.js ≥ 20.12** (biến đã export luôn thắng `.env`).
+ - DB đã tạo bằng `db push` không chạy migration đầu tiên trực tiếp; DB OWNER cần chuẩn bị baseline/upgrade riêng. Chi tiết ràng buộc và lịch sử migration: [../architecture/database-design.md](../architecture/database-design.md) và [../architecture/adrs/005-prisma-migrations.md](../architecture/adrs/005-prisma-migrations.md).
+ 
+diff --git a/src/db/seed.ts b/src/db/seed.ts
+index 62160a0..b676328 100644
+--- a/src/db/seed.ts
++++ b/src/db/seed.ts
+@@ -321,11 +321,13 @@ async function seed(tx: Prisma.TransactionClient) {
+ 
+ async function main() {
+   await prisma.$transaction(async (tx) => {
+-    const [bookings, ledger, audits] = await Promise.all([
+-      tx.booking.count(), tx.depositLedger.count(), tx.auditLog.count(),
++    // Cảnh báo tìm kiếm trỏ khóa ngoại tới User/Category/Item/Notification và là dữ liệu do
++    // Renter tạo: còn cảnh báo thì không được wipe.
++    const [bookings, ledger, audits, alerts] = await Promise.all([
++      tx.booking.count(), tx.depositLedger.count(), tx.auditLog.count(), tx.savedSearchAlert.count(),
+     ]);
+-    if (bookings > 0 || ledger > 0 || audits > 0) {
+-      console.log("Skip seed: existing booking/ledger/audit data is preserved.");
++    if (bookings > 0 || ledger > 0 || audits > 0 || alerts > 0) {
++      console.log("Skip seed: existing booking/ledger/audit/saved-search data is preserved.");
+       return;
+     }
+     await seed(tx);
+diff --git a/tests/seed.test.ts b/tests/seed.test.ts
+index ab8fda2..a40c81c 100644
+--- a/tests/seed.test.ts
++++ b/tests/seed.test.ts
+@@ -50,6 +50,8 @@ async function snapshot() {
+     ledger: await db.depositLedger.findMany({ orderBy: { id: "asc" } }),
+     audits: await db.auditLog.findMany({ orderBy: { id: "asc" } }),
+     policies: await db.policySetting.findMany({ orderBy: { key: "asc" } }),
++    alerts: await db.savedSearchAlert.findMany({ orderBy: { id: "asc" } }),
++    deliveries: await db.savedSearchAlertDelivery.findMany({ orderBy: { id: "asc" } }),
+     categories: await db.category.findMany({ orderBy: { id: "asc" } }),
+     templates: await db.checklistTemplateItem.findMany({ orderBy: { id: "asc" } }),
+     tiers: await db.rateTier.findMany({ orderBy: { id: "asc" } }),
+@@ -88,12 +90,20 @@ it("rolls back the wipe if loading sample data fails", async () => {
+   expect(await snapshot()).toEqual(before);
+ });
+ 
+-it.each(["audit-only", "booked-without-ledger", "ledger"])(
++it.each(["audit-only", "booked-without-ledger", "ledger", "saved-search-alert"])(
+   "exits successfully without altering existing data: %s", async (scenario) => {
+     if (scenario === "audit-only") {
+       await db.auditLog.create({ data: { action: "existing.audit", entity: "Item" } });
+       expect(await db.booking.count()).toBe(0);
+       expect(await db.depositLedger.count()).toBe(0);
++    } else if (scenario === "saved-search-alert") {
++      // Renter lưu cảnh báo (đã có một lần khớp) khi hệ thống chưa có booking nào.
++      const renter = await db.user.findFirstOrThrow({ where: { role: "RENTER" } });
++      const item = await db.item.findFirstOrThrow();
++      const alert = await db.savedSearchAlert.create({ data: { renterId: renter.id, categoryId: item.categoryId,
++        fromDate: new Date("2030-01-01"), toDate: new Date("2030-01-02"), consentAcceptedAt: new Date() } });
++      const notification = await db.notification.create({ data: { userId: renter.id, code: "NTF-014", itemId: item.id } });
++      await db.savedSearchAlertDelivery.create({ data: { alertId: alert.id, itemId: item.id, notificationId: notification.id } });
+     } else {
+       const renter = await db.user.findFirstOrThrow({ where: { role: "RENTER" } });
+       const day = await db.calendarDay.findFirstOrThrow({ where: { kind: "FREE" } });
+@@ -109,7 +119,7 @@ it.each(["audit-only", "booked-without-ledger", "ledger"])(
+     }
+     const before = await snapshot();
+     const result = runSeed();
+-    expect(result.status).toBe(0);
++    expect(result.status, result.stderr).toBe(0);
+     expect(result.stdout).toContain("Skip seed:");
+     expect(await snapshot()).toEqual(before);
+   },
+-- 
+2.52.0
+

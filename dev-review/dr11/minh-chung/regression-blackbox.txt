@@ -1,0 +1,14 @@
+# Bản đã sửa: image gearloop-app-fix d95cd4260b42 build từ commit 1b26793, stack gl-fix http://localhost:4313, DB mới, 27/12/2026 10:15
+# Chạy tiếp trên DB sau repro_double_pickup.mjs.
+PASS  Nhận đồ lượt sau khi lượt trước đã trả — HTTP 200
+(chờ 75 giây cho ít nhất một lượt lịch)
+PASS  Đối chứng: đơn 49 giờ không khiếu nại được tự nhả — CLOSED; DEPOSIT_HELD 19250000, RELEASE 19250000
+PASS  Đơn đang khiếu nại không bị tự nhả sau 48h — RETURNED; DEPOSIT_HELD 9800000
+PASS  Phân xử: DEDUCT + RELEASE đúng bằng cọc — RESOLVED; DEPOSIT_HELD 9800000, DEDUCT 500000, RELEASE 9300000
+PASS  Đơn mới 47 giờ vẫn giữ cọc — RETURNED; DEPOSIT_HELD 19250000
+PASS  Huỷ đơn: CANCELLED và hoàn đủ cọc — HTTP 200; DEPOSIT_HELD 360000, RELEASE 360000
+PASS  Route cron giữ nguyên hành vi (thiếu CRON_SECRET → 500) — HTTP 500
+PASS  Không đơn nào có hai bút toán RELEASE — 0 đơn
+PASS  Khởi động lại giữ nguyên dữ liệu (seed bỏ qua) — booking/item/ledger 6/4/10 → 6/4/10
+
+KẾT QUẢ: 9/9 PASS

@@ -1,0 +1,36 @@
+# Mã gốc 10b1095, chỉ chép file test của bản sửa, 26/12/2026 21:50
+# HEAD: 10b1095; blob của file test: 397391d877068106c53035af213f25e80e79b0f5
+# git status (src/, prisma/): 
+$ DATABASE_URL=postgresql://***@localhost:55434/gearloop_test npx vitest run tests/deposit-auto-release.test.ts
+
+ RUN  v3.2.7 <rv-cnpm>/temp/dr/wt-before
+
+ ❯ tests/deposit-auto-release.test.ts (1 test | 1 failed) 12082ms
+   × tự nhả cọc trên bản triển khai không dùng Vercel Cron > nhả cọc đơn đã trả quá 48 giờ sau khi server khởi động, không cần request nào 10035ms
+     → expected 'RETURNED' to be 'CLOSED' // Object.is equality
+
+⎯⎯⎯⎯⎯⎯⎯ Failed Tests 1 ⎯⎯⎯⎯⎯⎯⎯
+
+ FAIL  tests/deposit-auto-release.test.ts > tự nhả cọc trên bản triển khai không dùng Vercel Cron > nhả cọc đơn đã trả quá 48 giờ sau khi server khởi động, không cần request nào
+AssertionError: expected 'RETURNED' to be 'CLOSED' // Object.is equality
+
+Expected: "CLOSED"
+Received: "RETURNED"
+
+ ❯ vi.waitFor.timeout tests/deposit-auto-release.test.ts:128:62
+    126|     await startServerProcess();
+    127| 
+    128|     await vi.waitFor(async () => expect(await statusOf(due)).toBe("CLO…
+       |                                                              ^
+    129|     expect(await ledgerOf(due)).toEqual([
+    130|       { type: "DEPOSIT_HELD", amountVnd: DEPOSIT_VND },
+
+⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯⎯[1/1]⎯
+
+
+ Test Files  1 failed (1)
+      Tests  1 failed (1)
+   Start at  21:50:55
+   Duration  12.34s (transform 29ms, setup 0ms, collect 41ms, tests 12.08s, environment 0ms, prepare 40ms)
+
+exit=1

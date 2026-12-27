@@ -1,0 +1,105 @@
+== Tổng: commit trên main 151 | không tính merge 141 | commit gốc duy nhất 228 | PR 180 merged 124 | issue 251
+== Tác giả ngoài danh sách: {}
+
+== Commit gốc (nhánh PR + commit thẳng)
+login	commits	code+	code-	test+	test-	docs+	docs-
+Duc140610	59	3958	1009	3528	265	2236	214
+dungbim49	49	10021	566	5075	240	1476	455
+bv09	15	8561	274	4093	50	64	5
+Smo1brainer	1	313	0	272	0	35	0
+DucHieu111	39	7022	1844	6926	440	3756	1120
+QuocAnh-Nguyen	34	4885	2422	3139	199	7606	731
+tt-dat	11	2756	131	2481	72	335	118
+trunganhpham19	20	1537	230	1626	42	259	38
+
+== Theo main (squash)
+Duc140610	34	3836	889	3396	136	2215	193
+dungbim49	24	7676	430	3717	105	1373	355
+bv09	10	8563	272	4068	25	64	4
+Smo1brainer	1	1279	11	1616	0	18	1
+DucHieu111	23	6844	1680	6665	170	3738	1105
+QuocAnh-Nguyen	28	6439	2353	3511	211	7627	730
+tt-dat	11	2763	123	2515	73	339	121
+trunganhpham19	11	1277	209	1249	32	254	36
+
+== PR: opened merged closed_unmerged open
+Duc140610	36	34	2	0
+dungbim49	26	24	2	0
+bv09	11	10	1	0
+Smo1brainer	2	1	1	0
+DucHieu111	23	23	0	0
+QuocAnh-Nguyen	10	9	1	0
+tt-dat	16	11	5	0
+trunganhpham19	18	12	6	0
+dependabot[bot]	38	0	38	0
+
+== Issue: assigned solo share closed_by
+Duc140610	79	0	29.6	42
+dungbim49	79	0	29.6	45
+bv09	82	0	30.8	1
+Smo1brainer	79	0	29.8	0
+DucHieu111	93	0	36.5	16
+QuocAnh-Nguyen	89	0	35.1	131
+tt-dat	78	0	29.3	16
+trunganhpham19	78	0	29.3	0
+
+== Commit gốc theo giai đoạn (giờ VN)
+login	S0	S1	S2	S3	09-16/12	S4	đầu	cuối
+Duc140610	5	0	0	0	1	53	28/10	21/12
+dungbim49	9	7	10	1	3	19	29/10	21/12
+bv09	0	0	2	0	5	8	30/11	21/12
+Smo1brainer	0	0	1	0	0	0	30/11	30/11
+DucHieu111	0	0	0	0	7	32	14/12	21/12
+QuocAnh-Nguyen	16	5	1	6	1	5	26/10	21/12
+tt-dat	0	2	1	0	3	5	09/11	19/12
+trunganhpham19	0	0	5	0	7	8	27/11	21/12
+
+== 15 commit lớn nhất (dòng thêm)
+4029	bv09	4d97b84	253	feat(E3-F4): quản trị khóa/mở user, ẩn/bỏ ẩn tin đăng và nhật ký kiểm 
+3938	QuocAnh-Nguyen	f6a742c	197	docs: tập trung tài liệu về docs/ và dọn dẹp repository
+3911	bv09	021e320	236	feat(E3-F1,E3-F2): xác nhận nhận đồ và trả đồ kèm biên bản ConditionRe
+3726	dungbim49	75d09f6	208	feat(ui): rebuild E0-F3 storefront and AppShell v2
+2913	QuocAnh-Nguyen	0db74b3	221	feat(E1-F4): tìm kiếm và xem chi tiết tin cho thuê công khai (US-004)
+2833	DucHieu111	f3f7a65	346	fix: đồng bộ quy tắc Q9 và khóa giao dịch kiểm duyệt (E4-F2-T4 #280)
+2296	DucHieu111	9d5ae20	387	feat(reviews): xây API, ràng buộc DB và kiểm thử đánh giá hai chiều (E
+1951	dungbim49	c112224	230	feat(E2-F1): implement renter booking request flow (US-005)
+1868	dungbim49	dc3f735	217	feat(notifications): implement E2-F2 in-app notification MVP (US-006)
+1761	QuocAnh-Nguyen	5704271	246	docs(architecture): add UML and ERD views for US-001 through US-013
+1684	tt-dat	b9ebf8f	389	E4-F8-T2 · Lưu bộ lọc riêng tư và gửi một cảnh báo cho mỗi kết quả mới
+1653	DucHieu111	b7155df	376	fix: xác thực OTC một lần theo giai đoạn bàn giao và idempotent thông 
+1607	dungbim49	f827912	230	feat(E2-F3,E2-F4): add owner booking decisions, pre-pickup cancellatio
+1530	QuocAnh-Nguyen	0ed5e1e	230	feat(ui): rebuild sprint-2 marketplace storefront and journeys
+1495	DucHieu111	ac82f09	397	feat(reviews): hoàn thiện giao diện, kiểm thử E2E và bảng đối chiếu AC
+
+== PR có tác giả commit khác người mở
+235 trunganhpham19 {'Codex': 1}
+233 trunganhpham19 {'Codex': 2}
+232 trunganhpham19 {'Codex': 1}
+230 QuocAnh-Nguyen {'QuocAnh-Nguyen': 6, 'dungbim49': 2, 'Codex': 3, 'Smo1brainer': 1}
+221 Smo1brainer {'QuocAnh-Nguyen': 1}
+213 trunganhpham19 {'Codex': 1}
+212 trunganhpham19 {'dungbim49': 1, 'Codex': 1}
+
+== Tỷ lệ % theo từng chỉ số (và trung bình cộng 4 chỉ số)
+login	commit	pr_merged	review	dong_code_test	trung_binh
+Duc140610	25.9	27.4	22.6	11.3	21.8
+dungbim49	21.5	19.4	30.7	22.8	23.6
+bv09	6.6	8.1	5.1	19.1	9.7
+Smo1brainer	0.4	0.8	0.0	0.9	0.5
+DucHieu111	17.1	18.5	20.4	21.1	19.3
+QuocAnh-Nguyen	14.9	7.3	12.4	12.1	11.7
+tt-dat	4.8	8.9	4.4	7.9	6.5
+trunganhpham19	8.8	9.7	4.4	4.8	6.9
+tổng	228	124	137	66193
+commit Codex: 9 dòng code+test thêm: 1600
+commit có co-author AI: {'Duc140610': 1, 'tt-dat': 1}
+
+== Số PR của người khác đã review (search reviewed-by, -author) {'Duc140610': 31, 'dungbim49': 42, 'bv09': 7, 'Smo1brainer': 0, 'DucHieu111': 28, 'QuocAnh-Nguyen': 17, 'tt-dat': 6, 'trunganhpham19': 6}
+PR merged có người khác review: 123 / 124 | không có: [235]
+tổng code+test thêm, gồm cả docs: {'Duc140610': 9722, 'dungbim49': 16572, 'bv09': 12718, 'Smo1brainer': 620, 'DucHieu111': 17704, 'QuocAnh-Nguyen': 15630, 'tt-dat': 5572, 'trunganhpham19': 3422}
+
+== Tới v1.0.0: tỷ lệ commit và dòng code+test theo cặp
+P1 36 36.7% 11379 36.2% {'Duc140610': (6, 8), 'dungbim49': (30, 11371)}
+P2 8 8.2% 9801 31.1% {'bv09': (7, 9216), 'Smo1brainer': (1, 585)}
+P3 36 36.7% 6285 20.0% {'DucHieu111': (7, 0), 'QuocAnh-Nguyen': (29, 6285)}
+P4 18 18.4% 4003 12.7% {'tt-dat': (6, 1424), 'trunganhpham19': (12, 2579)}

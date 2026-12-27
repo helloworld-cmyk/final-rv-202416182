@@ -1,0 +1,84 @@
+Ngày chạy 2026-12-26 20:36:15 +0700
+TC-010-06 / AC-010-06, BR-010-02: tải ảnh bàn giao cho booking 1 (APPROVED), renter an
+login an@gearloop.local: RENTER
+# a) đối chứng: PNG, capturedAt = bây giờ
+
+$ [an] POST /api/uploads/condition-photos bookingId=1 phase=PICKUP file=anh-test.png capturedAt=2026-12-26T13:36:15Z
+{"data":{"url":"/api/uploads/condition-photos/27b71239-302d-4ba9-aed7-4db27c5d912c.png","filename":"27b71239-302d-4ba9-aed7-4db27c5d912c.png","bookingId":1,"phase":"PICKUP","mimeType":"image/png","sizeBytes":105873,"capturedAt":"2026-12-26T13:36:15.000Z"}}
+-> HTTP 200
+# b) JPG không có DateTimeOriginal, capturedAt = 2020-01-01
+
+$ [an] POST /api/uploads/condition-photos bookingId=1 phase=PICKUP file=anh-test.jpg capturedAt=2020-01-01T08:00:00Z
+{"data":{"url":"/api/uploads/condition-photos/cdfbcaa4-2bfd-41df-8954-a03b798f0fc8.jpg","filename":"cdfbcaa4-2bfd-41df-8954-a03b798f0fc8.jpg","bookingId":1,"phase":"PICKUP","mimeType":"image/jpeg","sizeBytes":5635,"capturedAt":"2020-01-01T08:00:00.000Z"}}
+-> HTTP 200
+# c) thiếu capturedAt
+
+$ [an] POST /api/uploads/condition-photos bookingId=1 phase=PICKUP file=anh-test.jpg capturedAt=
+{"error":"Vui lòng điền đầy đủ các trường bắt buộc: Dấu thời gian chụp ảnh thực tế.","code":"ERR-USR-005"}
+-> HTTP 400
+# d) capturedAt = bây giờ + 1 giờ
+
+$ [an] POST /api/uploads/condition-photos bookingId=1 phase=PICKUP file=anh-test.jpg capturedAt=2026-12-26T14:36:15Z
+{"error":"Vui lòng điền đầy đủ các trường bắt buộc: Dấu thời gian chụp ảnh không vượt quá hiện tại quá 10 phút.","code":"ERR-USR-005"}
+-> HTTP 400
+# e) tệp văn bản đổi đuôi .jpg
+
+$ [an] POST /api/uploads/condition-photos bookingId=1 phase=PICKUP file=gia-mao.jpg capturedAt=2026-12-26T13:36:15Z
+{"error":"Vui lòng điền đầy đủ các trường bắt buộc: Ảnh đúng định dạng JPG hoặc PNG.","code":"ERR-USR-005"}
+-> HTTP 400
+# f) GIF
+
+$ [an] POST /api/uploads/condition-photos bookingId=1 phase=PICKUP file=anh.gif capturedAt=2026-12-26T13:36:15Z
+{"error":"Vui lòng điền đầy đủ các trường bắt buộc: Ảnh đúng định dạng JPG hoặc PNG.","code":"ERR-USR-005"}
+-> HTTP 400
+# g) PNG > 5MB
+
+$ [an] POST /api/uploads/condition-photos bookingId=1 phase=PICKUP file=to-qua-5mb.png capturedAt=2026-12-26T13:36:15Z
+{"error":"Vui lòng điền đầy đủ các trường bắt buộc: Ảnh dung lượng ≤ 5MB.","code":"ERR-USR-005"}
+-> HTTP 400
+
+----
+Ngày chạy 2026-12-26 20:43:34 +0700
+TC-010-06 (tiếp): lập trọn biên bản nhận đồ với capturedAt = 2020-01-01 (booking mới, item 2)
+login an@gearloop.local: RENTER
+login mai@gearloop.local: OWNER
+{"data":{"id":62,"itemId":2,"itemTitle":"Máy quay DJI Osmo Pocket 3","categoryName":"Máy ảnh & Quay phim","ownerName":"Mai — máy ảnh","renterId":4,"renterName":"Nguyễn Văn An","startDate":"2027-01-05"
+-> HTTP 200
+booking mới: 62
+"status":"APPROVED" HTTP 200 
+
+$ [an] POST /api/uploads/condition-photos bookingId=62 phase=PICKUP file=anh-test.jpg capturedAt=2020-01-01T08:00:00Z
+{"data":{"url":"/api/uploads/condition-photos/3aec3f88-f2f2-4a57-b580-fabe3a4292e7.jpg","filename":"3aec3f88-f2f2-4a57-b580-fabe3a4292e7.jpg","bookingId":62,"phase":"PICKUP","mimeType":"image/jpeg","sizeBytes":5635,"capturedAt":"2020-01-01T08:00:00.000Z"}}
+-> HTTP 200
+$ [an] POST /api/bookings/62/pickup {"otcCode":"GVUCNS","capturedAt":"2020-01-01T08:00:00Z","entries":[{"checklistItemId": 1, "state": "OK", "photoUrl": "/api/uploads/condition-photos/3aec3f88-f2f2-4a
+{data: status=PICKED_UP, pickupReport.capturedAt=2020-01-01T08:00:00.000Z, confirmedAt=2026-12-26T13:43:34.675Z}
+-> HTTP 200
+
+----
+Ngày chạy 2026-12-26 20:49:10 +0700
+TC-010-06 (ca 'quá 10 ảnh'): 11 lần tải ảnh cho một booking APPROVED mới (item 3)
+login an@gearloop.local: RENTER
+login lan@gearloop.local: OWNER
+HTTP 200
+booking mới: 63
+"status":"APPROVED" HTTP 200 
+ảnh  1: HTTP 200 
+ảnh  2: HTTP 200 
+ảnh  3: HTTP 200 
+ảnh  4: HTTP 200 
+ảnh  5: HTTP 200 
+ảnh  6: HTTP 200 
+ảnh  7: HTTP 200 
+ảnh  8: HTTP 200 
+ảnh  9: HTTP 200 
+ảnh 10: HTTP 200 
+ảnh 11: "error":"Vui lòng điền đầy đủ các trường bắt buộc: Vượt giới hạn tối đa 10 ảnh đang chờ cho giai đoạn PICKUP." "code":"ERR-USR-005" HTTP 400 
+
+----
+Ngày chạy 2026-12-26 20:55:37 +0700
+TC-010-06 (ca 'tệp rỗng'): owner tải tệp 0 byte cho booking 62 (PICKED_UP, giai đoạn RETURN)
+login mai@gearloop.local: OWNER
+
+$ [mai] POST /api/uploads/condition-photos bookingId=62 phase=RETURN file=rong.jpg capturedAt=2026-12-26T13:55:37Z
+{"error":"Vui lòng điền đầy đủ các trường bắt buộc: Tệp ảnh rỗng, vui lòng chọn ảnh khác.","code":"ERR-USR-005"}
+-> HTTP 400

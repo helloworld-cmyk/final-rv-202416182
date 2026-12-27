@@ -1,0 +1,13 @@
+Ngày chạy 2026-12-26 20:44:54 +0700
+TC-004-06-1 / AC-004-06 trên gl-test (4302); booking 1 đã giữ item 1 ngày 28-29/12/2026
+GET /items?from=2026-12-28&to=2026-12-29 -> HTTP 200
+  tin hiển thị (3): Máy quay DJI Osmo Pocket 3; Lều cắm trại 4 người; Bếp du lịch + bình gas mini
+  thông báo lỗi: không
+GET /items?from=2026-12-30&to=2026-12-29 -> HTTP 200
+  tin hiển thị (4): Máy ảnh Sony A7 III + lens 28-70mm; Máy quay DJI Osmo Pocket 3; Lều cắm trại 4 người; Bếp du lịch + bình gas mini
+  thông báo lỗi: Ngày kết thúc phải sau ngày bắt đầu.
+GET /items?from=2026-12-20&to=2026-12-29 -> HTTP 200
+  tin hiển thị (3): Máy quay DJI Osmo Pocket 3; Lều cắm trại 4 người; Bếp du lịch + bình gas mini
+  thông báo lỗi: Ngày bắt đầu phải từ hôm nay trở đi.
+{"error":"Ngày kết thúc phải sau ngày bắt đầu.","code":"ERR-USR-003"}
+-> HTTP 400  (GET /api/items/search?from=2026-12-30&to=2026-12-29)

@@ -1,0 +1,73 @@
+# Thu lúc 26/12/2026 20:23 +0700, trước khi chạy nghiệp vụ. Lệnh: docker exec gearloop-db-1 psql -U gearloop -d gearloop -c '...'
+                                            version                                             
+------------------------------------------------------------------------------------------------
+ PostgreSQL 16.16 on aarch64-unknown-linux-musl, compiled by gcc (Alpine 15.2.0) 15.2.0, 64-bit
+(1 row)
+
+                         migration_name                          | applied | rolled_back_at 
+-----------------------------------------------------------------+---------+----------------
+ 20261101000000_booking_calendar_ledger_integrity                | t       | 
+ 20261101010000_harden_booking_history                           | t       | 
+ 20261101020000_restrict_historical_user_deletion                | t       | 
+ 20261127000000_revoke_auth_sessions                             | t       | 
+ 20261130000000_add_booking_cancelled_and_notifications          | t       | 
+ 20261210000000_add_cancellation_vouchers_and_rent_refund_policy | t       | 
+ 20261214000000_protect_booking_voucher_snapshots                | t       | 
+ 20261217000000_add_condition_photo_uploads                      | t       | 
+ 20261218000000_condition_report_append_only                     | t       | 
+ 20261218010000_add_item_condition                               | t       | 
+ 20261219000000_add_pickup_points                                | t       | 
+ 20261219010000_mutual_review_contract                           | t       | 
+ 20261219120000_add_saved_search_alerts                          | t       | 
+(13 rows)
+
+ tables 
+--------
+     24
+(1 row)
+
+ check_constraints | foreign_keys | pk_unique 
+-------------------+--------------+-----------
+                24 |           42 |        25
+(1 row)
+
+                  tgname                   |        on_table        
+-------------------------------------------+------------------------
+ RateTier_no_overlap                       | "RateTier"
+ CalendarDay_check_booking                 | "CalendarDay"
+ Booking_check_links                       | "Booking"
+ ConditionReport_append_only               | "ConditionReport"
+ ConditionReport_no_truncate               | "ConditionReport"
+ ConditionReportEntry_append_only          | "ConditionReportEntry"
+ ConditionReportEntry_no_truncate          | "ConditionReportEntry"
+ ConditionReportEntry_snapshot             | "ConditionReportEntry"
+ DepositLedger_check_entry                 | "DepositLedger"
+ Review_check_integrity                    | "Review"
+ AuditLog_append_only                      | "AuditLog"
+ ConditionPhotoUpload_attached_append_only | "ConditionPhotoUpload"
+ ConditionPhotoUpload_no_truncate          | "ConditionPhotoUpload"
+(13 rows)
+
+ users | categories | items | calendar_days | bookings | ledger | audit 
+-------+------------+-------+---------------+----------+--------+-------
+     6 |          3 |     4 |           240 |        0 |      0 |     0
+(1 row)
+
+ id |        email         |  role  | isActive 
+----+----------------------+--------+----------
+  7 | admin@gearloop.local | ADMIN  | t
+  8 | mai@gearloop.local   | OWNER  | t
+  9 | lan@gearloop.local   | OWNER  | t
+ 10 | an@gearloop.local    | RENTER | t
+ 11 | linh@gearloop.local  | RENTER | t
+ 12 | huy@gearloop.local   | RENTER | t
+(6 rows)
+
+ id |               title                | ownerId 
+----+------------------------------------+---------
+  5 | Máy ảnh Sony A7 III + lens 28-70mm |       8
+  6 | Máy quay DJI Osmo Pocket 3         |       8
+  7 | Lều cắm trại 4 người               |       9
+  8 | Bếp du lịch + bình gas mini        |       9
+(4 rows)
+

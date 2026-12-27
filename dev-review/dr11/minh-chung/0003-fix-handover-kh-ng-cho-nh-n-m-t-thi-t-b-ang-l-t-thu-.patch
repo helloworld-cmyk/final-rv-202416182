@@ -1,0 +1,207 @@
+From 1b267931f3db178f66b9894d55b044d5bfddce33 Mon Sep 17 00:00:00 2001
+From: Duy Ha <duyha@gmail.com>
+Date: Sat, 26 Dec 2026 21:07:06 +0700
+Subject: [PATCH 3/3] =?UTF-8?q?fix(handover):=20kh=C3=B4ng=20cho=20nh?=
+ =?UTF-8?q?=E1=BA=ADn=20m=E1=BB=99t=20thi=E1=BA=BFt=20b=E1=BB=8B=20=C4=91a?=
+ =?UTF-8?q?ng=20=E1=BB=9F=20l=C6=B0=E1=BB=A3t=20thu=C3=AA=20kh=C3=A1c?=
+MIME-Version: 1.0
+Content-Type: text/plain; charset=UTF-8
+Content-Transfer-Encoding: 8bit
+
+confirmBookingPickup chỉ xét trạng thái của chính đơn, nên một thiết bị có
+thể PICKED_UP ở hai lượt cùng lúc (chủ đồ giao sớm cho lượt sau, hoặc quên
+ghi nhận trả lượt trước): hai người cùng đứng tên giữ một thiết bị thật.
+
+Trong transaction SERIALIZABLE, từ chối (ERR-SYS-002) khi thiết bị còn lượt
+khác PICKED_UP/RETURN_PENDING. Không thêm mã lỗi hay đổi schema.
+
+Hai file test cũ dùng chung một thiết bị và để lại đơn PICKED_UP giữa các
+ca, nên thêm afterEach đóng các đơn đó; không đổi assertion nào.
+---
+ .../condition-report.repository.ts            | 11 +++
+ .../services/condition-report.service.ts      | 10 +++
+ tests/condition-report-immutability.test.ts   |  7 +-
+ tests/handover-lifecycle.test.ts              | 88 ++++++++++++++++++-
+ 4 files changed, 114 insertions(+), 2 deletions(-)
+
+diff --git a/src/server/repositories/condition-report.repository.ts b/src/server/repositories/condition-report.repository.ts
+index 8ed8354..f996861 100644
+--- a/src/server/repositories/condition-report.repository.ts
++++ b/src/server/repositories/condition-report.repository.ts
+@@ -113,6 +113,17 @@ export const conditionReportRepository = {
+     });
+   },
+ 
++  /** Số lượt khác của cùng thiết bị còn đang giữ đồ (đã nhận, chưa ghi nhận trả). */
++  countOtherItemHolders(db: DbClient, params: { itemId: number; bookingId: number }) {
++    return db.booking.count({
++      where: {
++        itemId: params.itemId,
++        id: { not: params.bookingId },
++        status: { in: ["PICKED_UP", "RETURN_PENDING"] },
++      },
++    });
++  },
++
+   findHandoverAuditLogs(db: DbClient = prisma, bookingId: number) {
+     return db.auditLog.findMany({
+       where: {
+diff --git a/src/server/services/condition-report.service.ts b/src/server/services/condition-report.service.ts
+index 86286d8..689f4ad 100644
+--- a/src/server/services/condition-report.service.ts
++++ b/src/server/services/condition-report.service.ts
+@@ -686,6 +686,16 @@ export async function confirmBookingPickup(
+           throw new AppError("ERR-USR-016");
+         }
+ 
++        // Một thiết bị chỉ ở tay một người thuê: lượt trước chưa được ghi nhận trả thì chưa
++        // giao lượt này. Hai lượt nhận đồng thời do transaction SERIALIZABLE chặn.
++        const holders = await conditionReportRepository.countOtherItemHolders(tx, {
++          itemId: booking.itemId,
++          bookingId: booking.id,
++        });
++        if (holders > 0) {
++          throw new AppError("ERR-SYS-002");
++        }
++
+         const verifiedOtc = verifyHandoverOtcForPhase({
+           bookingId: booking.id,
+           phase: "PICKUP",
+diff --git a/tests/condition-report-immutability.test.ts b/tests/condition-report-immutability.test.ts
+index 583be6f..3d69f28 100644
+--- a/tests/condition-report-immutability.test.ts
++++ b/tests/condition-report-immutability.test.ts
+@@ -1,7 +1,7 @@
+ import { randomUUID } from "node:crypto";
+ import { spawnSync } from "node:child_process";
+ import { PrismaClient } from "@prisma/client";
+-import { afterAll, beforeAll, describe, expect, it } from "vitest";
++import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+ import { AppError } from "../src/server/errors";
+ import {
+   approveBookingRequest,
+@@ -175,6 +175,11 @@ beforeAll(async () => {
+   });
+ }, 30_000);
+ 
++// Các ca dùng chung một thiết bị: đóng lượt còn PICKED_UP để ca sau nhận được đồ.
++afterEach(async () => {
++  await db.booking.updateMany({ where: { itemId, status: "PICKED_UP" }, data: { status: "RETURNED" } });
++});
++
+ afterAll(async () => {
+   await db?.$disconnect();
+   if (adminConn) {
+diff --git a/tests/handover-lifecycle.test.ts b/tests/handover-lifecycle.test.ts
+index 09afb6f..9e22c40 100644
+--- a/tests/handover-lifecycle.test.ts
++++ b/tests/handover-lifecycle.test.ts
+@@ -1,7 +1,7 @@
+ import { randomUUID } from "node:crypto";
+ import { spawnSync } from "node:child_process";
+ import { PrismaClient, type LedgerEntryType } from "@prisma/client";
+-import { afterAll, beforeAll, describe, expect, it } from "vitest";
++import { afterAll, afterEach, beforeAll, describe, expect, it } from "vitest";
+ import { AppError } from "../src/server/errors";
+ import {
+   approveBookingRequest,
+@@ -310,6 +310,11 @@ afterAll(async () => {
+ });
+ 
+ describe("E3-F1 (US-010) & E3-F2 (US-011): Giao nhận & biên bản tình trạng", () => {
++  // Các ca dùng chung một thiết bị: đóng lượt còn PICKED_UP để ca sau nhận được đồ.
++  afterEach(async () => {
++    await db.booking.updateMany({ where: { itemId, status: "PICKED_UP" }, data: { status: "RETURNED" } });
++  });
++
+   it("AC-010-01 & AC-011-01 & AC-011-05: Renter nhận đồ -> PICKED_UP -> Owner trả đồ -> RETURNED (DB returnedAt + 48h auto-release)", async () => {
+     const created = await createBookingRequest(
+       { id: renterId, role: "RENTER" },
+@@ -1028,3 +1033,84 @@ describe("E3-F1 (US-010) & E3-F2 (US-011): Giao nhận & biên bản tình trạ
+     ).toBe(0);
+   });
+ });
++
++describe("Một thiết bị chỉ nằm ở một lượt PICKED_UP", () => {
++  /** Thiết bị riêng, hai lượt APPROVED của hai người thuê: một lượt ngày 20/07, một lượt ngày 01/07. */
++  async function twoApprovedBookings(title: string) {
++    const { categoryId } = await db.item.findUniqueOrThrow({ where: { id: itemId } });
++    const item = await db.item.create({
++      data: {
++        ownerId,
++        categoryId,
++        title,
++        replacementValueVnd: 4_000_000,
++        rateTiers: { create: [{ minDays: 1, maxDays: null, pricePerDayVnd: 100_000 }] },
++        depositPolicy: { create: { percent: 25 } },
++        pickupPoints: { create: [{ pickupPointId }] },
++      },
++    });
++    await seedFreeDays(item.id, ["2030-07-01", "2030-07-20"]);
++    const book = async (renter: number, date: string) => {
++      const created = await createBookingRequest(
++        { id: renter, role: "RENTER" },
++        { itemId: item.id, startDate: date, endDate: date, pickupPointId },
++        { db, todayUtc: TODAY },
++      );
++      return approveBookingRequest({ id: ownerId, role: "OWNER" }, created.id, { db });
++    };
++    return {
++      item,
++      later: await book(renterId, "2030-07-20"),
++      today: await book(otherRenterId, "2030-07-01"),
++    };
++  }
++
++  async function preparePickup(bookingId: number, renter: number) {
++    const payload = {
++      otcCode: await getPickupOtcCode(bookingId),
++      capturedAt: "2030-07-10T09:20:00.000Z",
++      entries: await registerPhotos(renter, bookingId, "PICKUP", buildValidEntries()),
++    };
++    return () =>
++      confirmBookingPickup({ id: renter, role: "RENTER" }, bookingId, payload, { db, now: CAPTURE_TIME });
++  }
++
++  const pickedUpCount = (targetItemId: number) =>
++    db.booking.count({ where: { itemId: targetItemId, status: "PICKED_UP" } });
++
++  it("không giao cho lượt sau khi lượt trước chưa được ghi nhận trả", async () => {
++    const { item, later, today } = await twoApprovedBookings("Lều một người giữ");
++    await (await preparePickup(later.id, renterId))(); // chủ đồ giao sớm cho lượt 20/07
++    const second = await preparePickup(today.id, otherRenterId);
++
++    await expect(second()).rejects.toMatchObject({ code: "ERR-SYS-002" });
++    expect(await pickedUpCount(item.id)).toBe(1);
++    expect((await db.booking.findUniqueOrThrow({ where: { id: today.id } })).status).toBe("APPROVED");
++
++    // Chủ đồ ghi nhận trả lượt trước thì lượt sau nhận được bình thường.
++    await confirmBookingReturn(
++      { id: ownerId, role: "OWNER" },
++      later.id,
++      {
++        otcCode: await getReturnOtcCode(later.id),
++        capturedAt: "2030-07-10T09:25:00.000Z",
++        entries: await registerPhotos(ownerId, later.id, "RETURN", buildValidEntries()),
++      },
++      { db, now: CAPTURE_TIME },
++    );
++    expect((await second()).booking.status).toBe("PICKED_UP");
++  });
++
++  it("hai lượt của cùng thiết bị nhận đồ đồng thời chỉ một lượt thành công", async () => {
++    const { item, later, today } = await twoApprovedBookings("Bếp một người giữ");
++    const attempts = [
++      await preparePickup(later.id, renterId),
++      await preparePickup(today.id, otherRenterId),
++    ];
++
++    const results = await Promise.allSettled(attempts.map((attempt) => attempt()));
++
++    expect(results.filter((r) => r.status === "fulfilled")).toHaveLength(1);
++    expect(await pickedUpCount(item.id)).toBe(1);
++  });
++});
+-- 
+2.52.0
+

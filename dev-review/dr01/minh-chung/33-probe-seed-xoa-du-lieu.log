@@ -1,0 +1,73 @@
+# Stack thử dr01-probe (cùng image gearloop-app, DB riêng), 26/12/2026 20:31 +0700
+## 1. Owner mai đăng tin mới
+POST /api/items -> 200 {"data":{"id":5,"ownerId":2,"categoryId":1,"title":"Máy chiếu mini DR01 (tin thử)","description":"Tin tạo để thử khởi động lại","condition":"Mới","replacementValueVnd":4000000,"status":"ACTIVE","creat
+trang Thiết bị của tôi có tin thử: True
+ id |               title                
+----+------------------------------------
+  1 | Máy ảnh Sony A7 III + lens 28-70mm
+  2 | Máy quay DJI Osmo Pocket 3
+  3 | Lều cắm trại 4 người
+  4 | Bếp du lịch + bình gas mini
+  5 | Máy chiếu mini DR01 (tin thử)
+(5 rows)
+
+ items | bookings | ledger | audit 
+-------+----------+--------+-------
+     5 |        0 |      0 |     0
+(1 row)
+
+## 2. docker compose down   (README.md:55: "dừng, GIỮ dữ liệu")
+ Container dr01-probe-app-1 Removed 
+ Container dr01-probe-db-1 Removed 
+ Network dr01-probe_default Removed 
+dr01-probe_gearloop_pgdata
+dr01-probe_gearloop_uploads
+## 3. docker compose up -d
+ Container dr01-probe-db-1 Started 
+ Container dr01-probe-db-1 Healthy 
+ Container dr01-probe-app-1 Started 
+No pending migrations to apply.
+→ Xoá dữ liệu cũ ...
+✔ Seed xong: 6 users (1 admin, 2 owners, 3 renters), 3 categories, 3 pickup points, 4 items, 240 calendar days, 3 PolicySettings. Admin: admin@gearloop.local / demo123
+ id |               title                
+----+------------------------------------
+  6 | Máy ảnh Sony A7 III + lens 28-70mm
+  7 | Máy quay DJI Osmo Pocket 3
+  8 | Lều cắm trại 4 người
+  9 | Bếp du lịch + bình gas mini
+(4 rows)
+
+ items | bookings | ledger | audit 
+-------+----------+--------+-------
+     4 |        0 |      0 |     0
+(1 row)
+
+trang Thiết bị của tôi có tin thử: False
+
+## 4. Xử lý: chạy với override bỏ seed (34-override-bo-seed.yml), đăng lại tin, down, up -d — 26/12/2026 20:32 +0700
+command của app: ["sh","-c","npx prisma migrate deploy && npm run start"]
+POST /api/items -> 200 {"data":{"id":10,"ownerId":8,"categoryId":4,"title":"Máy chiếu mini DR01 (tin thử)","description":"Tin tạo để thử khởi động lại","condition":"Mới","replacementValueVnd":4000000,"status":"ACTIVE","crea
+trang Thiết bị của tôi có tin thử: True
+ items | bookings | ledger | audit 
+-------+----------+--------+-------
+     5 |        0 |      0 |     0
+(1 row)
+
+ Container dr01-probe-app-1 Removed 
+ Container dr01-probe-db-1 Removed 
+ Network dr01-probe_default Removed 
+ Container dr01-probe-db-1 Started 
+ Container dr01-probe-db-1 Healthy 
+ Container dr01-probe-app-1 Started 
+No pending migrations to apply.
+ ✓ Ready in 654ms
+ id |               title                
+----+------------------------------------
+  6 | Máy ảnh Sony A7 III + lens 28-70mm
+  7 | Máy quay DJI Osmo Pocket 3
+  8 | Lều cắm trại 4 người
+  9 | Bếp du lịch + bình gas mini
+ 10 | Máy chiếu mini DR01 (tin thử)
+(5 rows)
+
+trang Thiết bị của tôi có tin thử: True

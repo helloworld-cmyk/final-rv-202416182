@@ -1,0 +1,4 @@
+## THỬ NGHIỆM (bản build tạm có sửa client.ts, node v22.21.1 trên máy, 8 CPU)
+[prisma-count] #1 pid=77928 at 9317 (wt-dr06/.next/server/middleware.js:404:65083)
+## kết nối từ app tới PostgreSQL sau tải đồng thời
+17 kết nối, state=idle

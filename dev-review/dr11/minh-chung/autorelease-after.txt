@@ -1,0 +1,40 @@
+# Bản đã sửa: image gearloop-app-fix d95cd4260b42 build từ commit 1b26793, stack gl-fix http://localhost:4313, DB mới, 27/12/2026 10:12
+
+=== 1. an@ thuê thiết bị #1 của mai@, mai@ duyệt, giao đồ rồi nhận lại
+booking #1, ngày thuê 2026-12-27, trạng thái RETURNED, hạn tự hoàn 2026-12-29T03:12:34.512Z
+ id |  status  | depositVnd |       returnedAt        |     db_now_utc      |        ledger         
+----+----------+------------+-------------------------+---------------------+-----------------------
+  1 | RETURNED |   19250000 | 2026-12-27 03:12:34.512 | 2026-12-27 03:12:34 | DEPOSIT_HELD 19250000
+(1 row)
+
+=== 2. Giả lập 49 giờ trôi qua (lùi returnedAt trong DB thử nghiệm)
+ id |  status  | depositVnd |       returnedAt        |     db_now_utc      |        ledger         
+----+----------+------------+-------------------------+---------------------+-----------------------
+  1 | RETURNED |   19250000 | 2026-12-25 02:12:34.512 | 2026-12-27 03:12:34 | DEPOSIT_HELD 19250000
+(1 row)
+
+=== 3. Chờ 150 giây, không ai gọi gì (vercel.json đặt lịch mỗi phút)
+ id | status | depositVnd |       returnedAt        |     db_now_utc      |                 ledger                  
+----+--------+------------+-------------------------+---------------------+-----------------------------------------
+  1 | CLOSED |   19250000 | 2026-12-25 02:12:34.512 | 2026-12-27 03:15:04 | DEPOSIT_HELD 19250000, RELEASE 19250000
+(1 row)
+
+=== 4. Người thuê mở lịch sử cọc (GET /deposits)
+HTTP 200 | Lượt thuê #1 · Hoàn tất Cọc còn giữ 0 ₫ Giao dịch Thời điểm Số tiền Hoàn cọc Hết hạn khiếu nại sau khi trả đồ 10:13 27/12/2026 19.250.000 ₫ Giữ cọc Giữ cọc khi 
+ id | status | depositVnd |       returnedAt        |     db_now_utc      |                 ledger                  
+----+--------+------------+-------------------------+---------------------+-----------------------------------------
+  1 | CLOSED |   19250000 | 2026-12-25 02:12:34.512 | 2026-12-27 03:15:04 | DEPOSIT_HELD 19250000, RELEASE 19250000
+(1 row)
+
+=== 5. Gọi thẳng route tất toán GET /api/cron/deposits
+không có header -> HTTP 500 {"error":"Hệ thống gặp sự cố. Vui lòng thử lại sau. Mã lỗi: ERR-SYS-001.","code":"ERR-SYS-001"}
+Bearer 40 ký tự -> HTTP 500 {"error":"Hệ thống gặp sự cố. Vui lòng thử lại sau. Mã lỗi: ERR-SYS-001.","code":"ERR-SYS-001"}
+CRON_SECRET trong container app: (không đặt, printenv thoát mã 1)
+
+=== 6. Sau hạn 48 giờ: thử mở khiếu nại, rồi thử đánh giá
+POST /api/claims -> HTTP 409 {"error":"Khiếu nại không ở trạng thái chờ phân xử.","code":"ERR-USR-018"}
+POST review -> HTTP 201 {"data":{"id":1,"bookingId":1,"rating":5,"comment":"ok","createdAt":"2026-12-27T03:15:04.965Z"}}
+
+=== 7. Kết luận
+Booking #1: CLOSED, số bút toán RELEASE: 1
+KẾT QUẢ: PASS (cọc đã tự hoàn, đơn CLOSED)

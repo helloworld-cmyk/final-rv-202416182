@@ -1,0 +1,4 @@
+# 27/12/2026 11:23 · image gearloop-app-fix (1b26793) · stack gl-fix http://localhost:4313
+linh đặt ngày 2027-01-26, nhận ngay hôm nay: HTTP 200
+Ngày còn FREE từ hôm nay tới trước lượt đó: 30
+huy đặt ngày 2026-12-27, nhận: HTTP 409 "Thao tác không thể hoàn thành do xung đột dữ liệu. Vui lòng thử lại. Mã lỗi: ERR-SYS-002."

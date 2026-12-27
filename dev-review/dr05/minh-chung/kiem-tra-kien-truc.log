@@ -1,0 +1,84 @@
+## Số lượng
+   route.ts: 42
+   service (*.ts ở server/services): 20 + booking/: 3
+   repository: 18
+   page.tsx: 21 | gọi service: 18
+   model Prisma: 24 | migration: 13
+
+## Route không import service nào: 2
+   src/app/api/auth/[...nextauth]/route.ts
+   src/app/api/health/route.ts
+
+## Route import repository: 0
+
+## Route import Prisma client: 1
+   src/app/api/health/route.ts
+
+## Truy vấn Prisma ngoài tầng repository (không tính seed): 3
+   src/app/api/health/route.ts:9
+   src/features/auth/credentials.ts:21
+   src/features/auth/session-token.ts:14
+
+## Service import server/db/client: 16
+   src/server/services/admin-audit-export.service.ts
+   src/server/services/admin-audit.service.ts
+   src/server/services/admin-item.service.ts
+   src/server/services/admin-user.service.ts
+   src/server/services/booking.service.ts
+   src/server/services/claim-review.service.ts
+   src/server/services/condition-report.service.ts
+   src/server/services/deposit-history.service.ts
+   src/server/services/item-photo-upload.service.ts
+   src/server/services/item.service.ts
+   src/server/services/notification.service.ts
+   src/server/services/owner-utilization.service.ts
+   src/server/services/review.service.ts
+   src/server/services/saved-search-alert.service.ts
+   src/server/services/upload.service.ts
+   src/server/services/voucher.service.ts
+
+## $transaction trong repository: 0
+
+## AppError/ERR- trong repository: 1
+   src/server/repositories/item.repository.ts:348
+
+## File trong src/lib import src/server: 10
+   src/lib/rbac.ts
+   src/lib/validation/admin-audit.ts
+   src/lib/validation/admin-item.ts
+   src/lib/validation/admin-user.ts
+   src/lib/validation/booking.ts
+   src/lib/validation/condition-report.ts
+   src/lib/validation/item.ts
+   src/lib/validation/owner-utilization.ts
+   src/lib/validation/review.ts
+   src/lib/validation/saved-search-alert.ts
+
+## Client component import giá trị từ src/server (không tính import type): 2
+   src/features/bookings/BookingRequestForm.tsx
+   src/features/items/CreateItemForm.tsx
+
+## Vòng phụ thuộc giữa các file: 0
+
+## Service dài hơn 300 dòng: 10
+   src/server/services/admin-item.service.ts: 352 dòng
+   src/server/services/admin-user.service.ts: 363 dòng
+   src/server/services/booking/booking-effects.ts: 405 dòng
+   src/server/services/booking.service.ts: 836 dòng
+   src/server/services/claim-review.service.ts: 373 dòng
+   src/server/services/condition-report.service.ts: 1012 dòng
+   src/server/services/moderation-policy.service.ts: 342 dòng
+   src/server/services/review.service.ts: 398 dòng
+   src/server/services/saved-search-alert.service.ts: 301 dòng
+   src/server/services/upload.service.ts: 409 dòng
+
+## Service import guard assertActiveAdmin từ admin-user.service: 3
+   src/server/services/admin-audit-export.service.ts
+   src/server/services/admin-audit.service.ts
+   src/server/services/admin-item.service.ts
+
+## Hàm không có nơi gọi trong src (ngoài dòng khai báo)
+   parseJsonInput: 0 lời gọi
+   dispatchNotificationsUpdated: 0 lời gọi
+   findNextAvailableVoucher: 0 lời gọi
+   parseClaimResolution: không tồn tại trong src

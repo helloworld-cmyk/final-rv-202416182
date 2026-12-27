@@ -1,0 +1,25 @@
+# Bản giao nộp: image gearloop-app 4a01afb18d8f (commit 10b1095), stack gl-bug http://localhost:4301, DB mới, 27/12/2026 10:19
+=== 1. an@ lưu một cảnh báo tìm kiếm (thao tác bình thường, US-014)
+ alerts | bookings | ledger | audits | items 
+--------+----------+--------+--------+-------
+      1 |        0 |      0 |      0 |     4
+(1 row)
+=== 2. docker compose restart app
+   container app: exited (mã thoát 1); GET /api/health: không kết nối được
+=== 3. docker compose up -d --no-build
+   container app: exited (mã thoát 1); GET /api/health: không kết nối được
+=== 4. Log khởi động (từ sau bước 2, 9 dòng cuối liên quan)
+→ Xoá dữ liệu cũ ...
+Seed thất bại: PrismaClientKnownRequestError: 
+Invalid `prisma.user.deleteMany()` invocation:
+Foreign key constraint violated on the constraint: `SavedSearchAlert_renterId_fkey`
+    at async wipe (/app/src/db/seed.ts:43:3)
+    at async seed (/app/src/db/seed.ts:49:3)
+    at async prisma.$transaction.isolationLevel (/app/src/db/seed.ts:331:5)
+    at async main (/app/src/db/seed.ts:323:3) {
+  code: 'P2003',
+ alerts | bookings | ledger | audits | items 
+--------+----------+--------+--------+-------
+      1 |        0 |      0 |      0 |     4
+(1 row)
+KẾT QUẢ: FAIL (app không khởi động được sau khi khởi động lại)

@@ -1,0 +1,169 @@
+# Chạy ngày 26/12/2026: docker exec gearloop-db-1 psql -U gearloop -d gearloop (chỉ \d và SELECT)
+ migrations 
+------------
+         13
+(1 row)
+
+                                                Table "public.Booking"
+        Column         |              Type              | Collation | Nullable |                Default                
+-----------------------+--------------------------------+-----------+----------+---------------------------------------
+ id                    | integer                        |           | not null | nextval('"Booking_id_seq"'::regclass)
+ itemId                | integer                        |           | not null | 
+ renterId              | integer                        |           | not null | 
+ startDate             | date                           |           | not null | 
+ endDate               | date                           |           | not null | 
+ status                | "BookingStatus"                |           | not null | 'REQUESTED'::"BookingStatus"
+ totalVnd              | integer                        |           | not null | 
+ depositVnd            | integer                        |           | not null | 
+ createdAt             | timestamp(3) without time zone |           | not null | CURRENT_TIMESTAMP
+ updatedAt             | timestamp(3) without time zone |           | not null | 
+ returnedAt            | timestamp(3) without time zone |           |          | 
+ rentalRefundPolicyVnd | integer                        |           | not null | 0
+ voucherDiscountVnd    | integer                        |           | not null | 0
+ appliedVoucherId      | integer                        |           |          | 
+ pickupPointId         | integer                        |           |          | 
+ pickupPointName       | text                           |           |          | 
+ pickupPointAddress    | text                           |           |          | 
+ pickupPointArea       | text                           |           |          | 
+Indexes:
+    "Booking_pkey" PRIMARY KEY, btree (id)
+    "Booking_id_itemId_key" UNIQUE, btree (id, "itemId")
+    "Booking_itemId_status_idx" btree ("itemId", status)
+    "Booking_pickupPointId_idx" btree ("pickupPointId")
+    "Booking_renterId_idx" btree ("renterId")
+Check constraints:
+    "Booking_date_range_check" CHECK ("endDate" >= "startDate")
+    "Booking_money_nonnegative" CHECK ("totalVnd" >= 0 AND "depositVnd" >= 0)
+    "Booking_pickup_point_snapshot_check" CHECK (("pickupPointId" IS NULL) = ("pickupPointName" IS NULL) AND ("pickupPointName" IS NULL) = ("pickupPointAddress" IS NULL) AND ("pickupPointName" IS NULL) = ("pickupPointArea" IS NULL) AND ("pickupPointName" IS NULL OR length(btrim("pickupPointName")) > 0) AND ("pickupPointAddress" IS NULL OR length(btrim("pickupPointAddress")) > 0) AND ("pickupPointArea" IS NULL OR length(btrim("pickupPointArea")) > 0))
+    "Booking_rental_refund_policy_nonnegative_check" CHECK ("rentalRefundPolicyVnd" >= 0 AND "rentalRefundPolicyVnd" <= "totalVnd")
+    "Booking_return_time_check" CHECK (status <> 'RETURNED'::"BookingStatus" OR "returnedAt" IS NOT NULL)
+    "Booking_voucher_discount_nonnegative_check" CHECK ("voucherDiscountVnd" >= 0)
+Foreign-key constraints:
+    "Booking_appliedVoucherId_fkey" FOREIGN KEY ("appliedVoucherId") REFERENCES "RentalVoucher"(id) ON UPDATE CASCADE ON DELETE RESTRICT
+    "Booking_itemId_fkey" FOREIGN KEY ("itemId") REFERENCES "Item"(id) ON UPDATE CASCADE ON DELETE RESTRICT
+    "Booking_pickupPointId_fkey" FOREIGN KEY ("pickupPointId") REFERENCES "PickupPoint"(id) ON UPDATE CASCADE ON DELETE RESTRICT
+    "Booking_renterId_fkey" FOREIGN KEY ("renterId") REFERENCES "User"(id) ON UPDATE CASCADE ON DELETE RESTRICT
+Referenced by:
+    TABLE ""CalendarDay"" CONSTRAINT "CalendarDay_bookingId_itemId_fkey" FOREIGN KEY ("bookingId", "itemId") REFERENCES "Booking"(id, "itemId") ON UPDATE RESTRICT ON DELETE RESTRICT
+    TABLE ""ConditionPhotoUpload"" CONSTRAINT "ConditionPhotoUpload_bookingId_fkey" FOREIGN KEY ("bookingId") REFERENCES "Booking"(id) ON UPDATE CASCADE ON DELETE RESTRICT
+    TABLE ""ConditionReport"" CONSTRAINT "ConditionReport_bookingId_fkey" FOREIGN KEY ("bookingId") REFERENCES "Booking"(id) ON UPDATE CASCADE ON DELETE RESTRICT
+    TABLE ""DamageClaim"" CONSTRAINT "DamageClaim_bookingId_fkey" FOREIGN KEY ("bookingId") REFERENCES "Booking"(id) ON UPDATE CASCADE ON DELETE RESTRICT
+    TABLE ""DepositLedger"" CONSTRAINT "DepositLedger_bookingId_fkey" FOREIGN KEY ("bookingId") REFERENCES "Booking"(id) ON UPDATE CASCADE ON DELETE RESTRICT
+    TABLE ""Notification"" CONSTRAINT "Notification_bookingId_fkey" FOREIGN KEY ("bookingId") REFERENCES "Booking"(id) ON UPDATE CASCADE ON DELETE RESTRICT
+    TABLE ""RentalVoucher"" CONSTRAINT "RentalVoucher_redeemedBookingId_fkey" FOREIGN KEY ("redeemedBookingId") REFERENCES "Booking"(id) ON UPDATE CASCADE ON DELETE RESTRICT
+    TABLE ""RentalVoucher"" CONSTRAINT "RentalVoucher_sourceBookingId_fkey" FOREIGN KEY ("sourceBookingId") REFERENCES "Booking"(id) ON UPDATE CASCADE ON DELETE RESTRICT
+    TABLE ""Review"" CONSTRAINT "Review_bookingId_fkey" FOREIGN KEY ("bookingId") REFERENCES "Booking"(id) ON UPDATE CASCADE ON DELETE RESTRICT
+Triggers:
+    "Booking_check_links" BEFORE INSERT OR UPDATE ON "Booking" FOR EACH ROW EXECUTE FUNCTION check_booking_links()
+
+                                           Table "public.DepositLedger"
+   Column    |              Type              | Collation | Nullable |                   Default                   
+-------------+--------------------------------+-----------+----------+---------------------------------------------
+ id          | integer                        |           | not null | nextval('"DepositLedger_id_seq"'::regclass)
+ bookingId   | integer                        |           | not null | 
+ type        | "LedgerEntryType"              |           | not null | 
+ amountVnd   | integer                        |           | not null | 
+ eventKey    | text                           |           | not null | 
+ reason      | text                           |           | not null | 
+ createdById | integer                        |           |          | 
+ createdAt   | timestamp(3) without time zone |           | not null | CURRENT_TIMESTAMP
+Indexes:
+    "DepositLedger_pkey" PRIMARY KEY, btree (id)
+    "DepositLedger_bookingId_eventKey_type_key" UNIQUE, btree ("bookingId", "eventKey", type)
+    "DepositLedger_bookingId_idx" btree ("bookingId")
+    "DepositLedger_one_deposit_per_booking" UNIQUE, btree ("bookingId") WHERE type = 'DEPOSIT_HELD'::"LedgerEntryType"
+Check constraints:
+    "DepositLedger_amount_positive" CHECK ("amountVnd" > 0)
+    "DepositLedger_event_key_nonempty" CHECK (length(btrim("eventKey")) > 0)
+Foreign-key constraints:
+    "DepositLedger_bookingId_fkey" FOREIGN KEY ("bookingId") REFERENCES "Booking"(id) ON UPDATE CASCADE ON DELETE RESTRICT
+    "DepositLedger_createdById_fkey" FOREIGN KEY ("createdById") REFERENCES "User"(id) ON UPDATE CASCADE ON DELETE RESTRICT
+Triggers:
+    "DepositLedger_check_entry" BEFORE INSERT OR DELETE OR UPDATE ON "DepositLedger" FOR EACH ROW EXECUTE FUNCTION check_deposit_ledger()
+
+                                               Table "public.DamageClaim"
+       Column       |              Type              | Collation | Nullable |                  Default                  
+--------------------+--------------------------------+-----------+----------+-------------------------------------------
+ id                 | integer                        |           | not null | nextval('"DamageClaim_id_seq"'::regclass)
+ bookingId          | integer                        |           | not null | 
+ openedById         | integer                        |           | not null | 
+ status             | "ClaimStatus"                  |           | not null | 'OPEN'::"ClaimStatus"
+ reason             | text                           |           | not null | 
+ amountRequestedVnd | integer                        |           | not null | 
+ amountAwardedVnd   | integer                        |           |          | 
+ resolvedById       | integer                        |           |          | 
+ resolvedAt         | timestamp(3) without time zone |           |          | 
+ createdAt          | timestamp(3) without time zone |           | not null | CURRENT_TIMESTAMP
+Indexes:
+    "DamageClaim_pkey" PRIMARY KEY, btree (id)
+    "DamageClaim_bookingId_idx" btree ("bookingId")
+    "DamageClaim_status_idx" btree (status)
+Foreign-key constraints:
+    "DamageClaim_bookingId_fkey" FOREIGN KEY ("bookingId") REFERENCES "Booking"(id) ON UPDATE CASCADE ON DELETE RESTRICT
+    "DamageClaim_openedById_fkey" FOREIGN KEY ("openedById") REFERENCES "User"(id) ON UPDATE CASCADE ON DELETE RESTRICT
+    "DamageClaim_resolvedById_fkey" FOREIGN KEY ("resolvedById") REFERENCES "User"(id) ON UPDATE CASCADE ON DELETE RESTRICT
+
+                                          Table "public.Review"
+  Column   |              Type              | Collation | Nullable |               Default                
+-----------+--------------------------------+-----------+----------+--------------------------------------
+ id        | integer                        |           | not null | nextval('"Review_id_seq"'::regclass)
+ bookingId | integer                        |           | not null | 
+ authorId  | integer                        |           | not null | 
+ rating    | integer                        |           | not null | 
+ comment   | text                           |           |          | 
+ createdAt | timestamp(3) without time zone |           | not null | CURRENT_TIMESTAMP
+ targetId  | integer                        |           | not null | 
+Indexes:
+    "Review_pkey" PRIMARY KEY, btree (id)
+    "Review_bookingId_authorId_key" UNIQUE, btree ("bookingId", "authorId")
+    "Review_targetId_idx" btree ("targetId")
+Check constraints:
+    "Review_author_target_diff_check" CHECK ("authorId" <> "targetId")
+    "Review_rating_range_check" CHECK (rating >= 1 AND rating <= 5)
+Foreign-key constraints:
+    "Review_authorId_fkey" FOREIGN KEY ("authorId") REFERENCES "User"(id) ON UPDATE CASCADE ON DELETE RESTRICT
+    "Review_bookingId_fkey" FOREIGN KEY ("bookingId") REFERENCES "Booking"(id) ON UPDATE CASCADE ON DELETE RESTRICT
+    "Review_targetId_fkey" FOREIGN KEY ("targetId") REFERENCES "User"(id) ON UPDATE CASCADE ON DELETE RESTRICT
+Triggers:
+    "Review_check_integrity" BEFORE INSERT OR DELETE OR UPDATE ON "Review" FOR EACH ROW EXECUTE FUNCTION check_review_integrity()
+
+                                    Table "public.CalendarDay"
+  Column   |       Type        | Collation | Nullable |                  Default                  
+-----------+-------------------+-----------+----------+-------------------------------------------
+ id        | integer           |           | not null | nextval('"CalendarDay_id_seq"'::regclass)
+ itemId    | integer           |           | not null | 
+ date      | date              |           | not null | 
+ kind      | "CalendarDayKind" |           | not null | 'FREE'::"CalendarDayKind"
+ bookingId | integer           |           |          | 
+Indexes:
+    "CalendarDay_pkey" PRIMARY KEY, btree (id)
+    "CalendarDay_itemId_date_idx" btree ("itemId", date)
+    "CalendarDay_itemId_date_key" UNIQUE, btree ("itemId", date)
+Check constraints:
+    "CalendarDay_booking_kind_check" CHECK ((kind = 'BOOKED'::"CalendarDayKind") = ("bookingId" IS NOT NULL))
+Foreign-key constraints:
+    "CalendarDay_bookingId_itemId_fkey" FOREIGN KEY ("bookingId", "itemId") REFERENCES "Booking"(id, "itemId") ON UPDATE RESTRICT ON DELETE RESTRICT
+    "CalendarDay_itemId_fkey" FOREIGN KEY ("itemId") REFERENCES "Item"(id) ON UPDATE CASCADE ON DELETE RESTRICT
+Triggers:
+    "CalendarDay_check_booking" BEFORE INSERT OR UPDATE ON "CalendarDay" FOR EACH ROW EXECUTE FUNCTION check_calendar_booking()
+
+                              Table "public.DepositPolicy"
+ Column  |  Type   | Collation | Nullable |                   Default                   
+---------+---------+-----------+----------+---------------------------------------------
+ id      | integer |           | not null | nextval('"DepositPolicy_id_seq"'::regclass)
+ itemId  | integer |           | not null | 
+ percent | integer |           | not null | 
+Indexes:
+    "DepositPolicy_pkey" PRIMARY KEY, btree (id)
+    "DepositPolicy_itemId_key" UNIQUE, btree ("itemId")
+Foreign-key constraints:
+    "DepositPolicy_itemId_fkey" FOREIGN KEY ("itemId") REFERENCES "Item"(id) ON UPDATE CASCADE ON DELETE RESTRICT
+
+            conname            |                                                                                                                   pg_get_constraintdef                                                                                                                    
+-------------------------------+-----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------
+ Notification_code_valid_check | CHECK ((code = ANY (ARRAY['NTF-001'::text, 'NTF-002'::text, 'NTF-003'::text, 'NTF-005'::text, 'NTF-006'::text, 'NTF-007'::text, 'NTF-008'::text, 'NTF-009'::text, 'NTF-010'::text, 'NTF-011'::text, 'NTF-012'::text, 'NTF-013'::text, 'NTF-014'::text])))
+(1 row)
+
+{REQUESTED,DEPOSIT_HELD,APPROVED,PICKED_UP,RETURN_PENDING,RETURNED,CLOSED,DISPUTED,RESOLVED,CANCELLED}
+{DEPOSIT_HELD,RELEASE,DEDUCT,VOID}
+{OPEN,UNDER_REVIEW,RESOLVED}
