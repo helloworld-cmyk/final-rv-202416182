@@ -1,0 +1,74 @@
+# Luồng nghiệp vụ trên bản build lại, http://localhost:4320, 27/12/2026 17:54
+$ DR01_BASE=http://localhost:4320 python3 -I flow.py book
+đăng nhập: an@gearloop.local -> http://localhost:4320/
+ảnh: 11-an-chi-tiet-thiet-bi-lich-trong
+ảnh: 12-an-chon-2-ngay-xem-gia-coc
+đơn: 1 2026-12-27 2026-12-28
+ảnh: 13-an-da-gui-yeu-cau
+ảnh: 14-an-so-coc-giu-coc
+$ DR01_BASE=http://localhost:4320 python3 -I flow.py overlap
+đăng nhập: linh@gearloop.local -> http://localhost:4320/
+thông báo sau khi đặt trùng: ['Khung ngày bạn chọn đã có người đặt. Vui lòng chọn khung ngày khác.', 'GearLoop — Thiết bị tốt, cho kế hoạch của bạn']
+ảnh: 15-linh-dat-trung-ngay-bi-tu-choi
+$ DR01_BASE=http://localhost:4320 python3 -I flow.py approve
+đăng nhập: mai@gearloop.local -> http://localhost:4320/
+ảnh: 16-mai-danh-sach-yeu-cau
+ảnh: 17-mai-da-duyet
+OTC nhận đồ (mai thấy): E77ACT
+ảnh: 18-mai-thay-otc-nhan-do
+$ DR01_BASE=http://localhost:4320 python3 -I flow.py pickup
+đăng nhập: an@gearloop.local -> http://localhost:4320/
+ảnh: 19-an-don-da-duyet
+mục checklist: 5
+ảnh: 20-an-dien-bien-ban-nhan
+OTC trả đồ (an thấy): FTVY8J
+ảnh: 21-an-da-nhan-do
+$ DR01_BASE=http://localhost:4320 python3 -I flow.py return
+đăng nhập: mai@gearloop.local -> http://localhost:4320/
+ảnh: 22-mai-dien-bien-ban-tra
+ảnh: 23-mai-da-nhan-lai-do
+$ DR01_BASE=http://localhost:4320 python3 -I flow.py after
+đăng nhập: an@gearloop.local -> http://localhost:4320/
+ảnh: 24-an-so-coc-sau-khi-tra
+ảnh: 25-an-han-hoan-coc
+===== Sau khi chạy hết 6 bước — 27/12/2026 17:54:36 +0700 (cột thời gian trong DB là UTC) =====
+ id | itemId | renterId | startDate  |  endDate   |  status  | totalVnd | depositVnd |       returnedAt        
+----+--------+----------+------------+------------+----------+----------+------------+-------------------------
+  1 |      1 |        4 | 2026-12-27 | 2026-12-28 | RETURNED |   500000 |   19250000 | 2026-12-27 10:54:33.101
+(1 row)
+
+    date    |  kind  | bookingId 
+------------+--------+-----------
+ 2026-12-27 | BOOKED |         1
+ 2026-12-28 | BOOKED |         1
+ 2026-12-29 | FREE   |          
+ 2026-12-30 | FREE   |          
+(4 rows)
+
+ id | bookingId |     type     | amountVnd |    eventKey    |        createdAt        
+----+-----------+--------------+-----------+----------------+-------------------------
+  1 |         1 | DEPOSIT_HELD |  19250000 | booking:1:hold | 2026-12-27 10:54:17.779
+(1 row)
+
+ id |           action           | actorId | entityId |        createdAt        
+----+----------------------------+---------+----------+-------------------------
+  1 | booking.create             |       4 | 1        | 2026-12-27 10:54:17.784
+  2 | booking.approve            |       2 | 1        | 2026-12-27 10:54:25.466
+  3 | booking.handover_otc.issue |       2 | 1        | 2026-12-27 10:54:25.468
+  4 | booking.pickup             |       4 | 1        | 2026-12-27 10:54:29.685
+  5 | booking.return             |       2 | 1        | 2026-12-27 10:54:33.119
+(5 rows)
+
+ bookingId | phase  | reporterId | entries | photos 
+-----------+--------+------------+---------+--------
+         1 | PICKUP |          4 |       5 |      1
+         1 | RETURN |          2 |       5 |      1
+(2 rows)
+
+$ curl -i http://localhost:4320/api/cron/deposits
+HTTP/1.1 500 Internal Server Error
+content-type: application/json
+Date: Sun, 27 Dec 2026 10:54:37 GMT
+
+{"error":"Hệ thống gặp sự cố. Vui lòng thử lại sau. Mã lỗi: ERR-SYS-001.","code":"ERR-SYS-001"}
+

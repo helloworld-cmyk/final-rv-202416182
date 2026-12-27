@@ -1,0 +1,28 @@
+Sun Dec 27 17:51:10 +07 2026
+$ git clone --branch v2.0.0 https://github.com/BTL-IT3180/gearloop.git gearloop
+Cloning into 'gearloop'...
+Note: switching to '10b10953cf2f193c4d92668db5169b8c2474263c'.
+
+You are in 'detached HEAD' state. You can look around, make experimental
+changes and commit them, and you can discard any commits you make in this
+state without impacting any branches by switching back to a branch.
+
+If you want to create a new branch to retain commits you create, you may
+do so (now or later) by using -c with the switch command. Example:
+
+  git switch -c <new-branch-name>
+
+Or undo this operation with:
+
+  git switch -
+
+Turn off this advice by setting config variable advice.detachedHead to false
+
+[exit=0]
+$ git rev-parse HEAD
+10b10953cf2f193c4d92668db5169b8c2474263c
+[exit=0]
+$ git describe --tags --exact-match
+v2.0.0
+[exit=0]
+Sun Dec 27 17:51:12 +07 2026

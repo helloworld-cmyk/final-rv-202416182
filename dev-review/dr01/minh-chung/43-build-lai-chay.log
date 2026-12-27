@@ -1,0 +1,122 @@
+Sun Dec 27 17:52:43 +07 2026
+$ docker compose -p gl-dr01-lai -f docker-compose.yml -f 40-override-doi-cong.yml up -d
+ Network gl-dr01-lai_default Creating 
+ Network gl-dr01-lai_default Creating 
+ Volume gl-dr01-lai_gearloop_uploads Creating 
+ Volume gl-dr01-lai_gearloop_uploads Creating 
+ Volume gl-dr01-lai_gearloop_pgdata Creating 
+ Volume gl-dr01-lai_gearloop_pgdata Creating 
+ Volume gl-dr01-lai_gearloop_pgdata Created 
+ Volume gl-dr01-lai_gearloop_pgdata Created 
+ Volume gl-dr01-lai_gearloop_uploads Created 
+ Volume gl-dr01-lai_gearloop_uploads Created 
+ Network gl-dr01-lai_default Created 
+ Network gl-dr01-lai_default Created 
+ Container gl-dr01-lai-db-1 Creating 
+ Container gl-dr01-lai-db-1 Created 
+ Container gl-dr01-lai-app-1 Creating 
+ Container gl-dr01-lai-app-1 Created 
+ Container gl-dr01-lai-db-1 Starting 
+ Container gl-dr01-lai-db-1 Started 
+ Container gl-dr01-lai-db-1 Waiting 
+ Container gl-dr01-lai-db-1 Healthy 
+ Container gl-dr01-lai-app-1 Starting 
+ Container gl-dr01-lai-app-1 Started 
+[exit=0]
+Sun Dec 27 17:52:54 +07 2026
+
+Sun Dec 27 17:52:59 +07 2026
+$ docker compose -p gl-dr01-lai -f docker-compose.yml -f 40-override-doi-cong.yml ps
+NAME                IMAGE                                                                                        COMMAND                  SERVICE   CREATED          STATUS                    PORTS
+gl-dr01-lai-app-1   gl-dr01-lai-app                                                                              "docker-entrypoint.s…"   app       15 seconds ago   Up 4 seconds              127.0.0.1:4320->3000/tcp
+gl-dr01-lai-db-1    postgres:16-alpine@sha256:32d89e53fae4fdd5b1dfc4d5b3bab30ddc63bc11828467ac89f80e4fcb9ae585   "docker-entrypoint.s…"   db        16 seconds ago   Up 14 seconds (healthy)   127.0.0.1:55450->5432/tcp
+[exit=0]
+$ curl -is http://127.0.0.1:4320/api/health
+HTTP/1.1 200 OK
+vary: rsc, next-router-state-tree, next-router-prefetch, next-router-segment-prefetch
+content-type: application/json
+Date: Sun, 27 Dec 2026 10:52:59 GMT
+Connection: keep-alive
+Keep-Alive: timeout=5
+Transfer-Encoding: chunked
+
+{"data":{"ok":true,"db":"up"}}[exit=0]
+
+$ docker compose -p gl-dr01-lai -f docker-compose.yml -f 40-override-doi-cong.yml logs app --no-log-prefix
+warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+For more information, see: https://pris.ly/prisma-config
+
+Prisma schema loaded from prisma/schema.prisma
+Datasource "db": PostgreSQL database "gearloop", schema "public" at "db:5432"
+
+13 migrations found in prisma/migrations
+
+Applying migration `20261101000000_booking_calendar_ledger_integrity`
+Applying migration `20261101010000_harden_booking_history`
+Applying migration `20261101020000_restrict_historical_user_deletion`
+Applying migration `20261127000000_revoke_auth_sessions`
+Applying migration `20261130000000_add_booking_cancelled_and_notifications`
+Applying migration `20261210000000_add_cancellation_vouchers_and_rent_refund_policy`
+Applying migration `20261214000000_protect_booking_voucher_snapshots`
+Applying migration `20261217000000_add_condition_photo_uploads`
+Applying migration `20261218000000_condition_report_append_only`
+Applying migration `20261218010000_add_item_condition`
+Applying migration `20261219000000_add_pickup_points`
+Applying migration `20261219010000_mutual_review_contract`
+Applying migration `20261219120000_add_saved_search_alerts`
+
+The following migration(s) have been applied:
+
+migrations/
+  └─ 20261101000000_booking_calendar_ledger_integrity/
+    └─ migration.sql
+  └─ 20261101010000_harden_booking_history/
+    └─ migration.sql
+  └─ 20261101020000_restrict_historical_user_deletion/
+    └─ migration.sql
+  └─ 20261127000000_revoke_auth_sessions/
+    └─ migration.sql
+  └─ 20261130000000_add_booking_cancelled_and_notifications/
+    └─ migration.sql
+  └─ 20261210000000_add_cancellation_vouchers_and_rent_refund_policy/
+    └─ migration.sql
+  └─ 20261214000000_protect_booking_voucher_snapshots/
+    └─ migration.sql
+  └─ 20261217000000_add_condition_photo_uploads/
+    └─ migration.sql
+  └─ 20261218000000_condition_report_append_only/
+    └─ migration.sql
+  └─ 20261218010000_add_item_condition/
+    └─ migration.sql
+  └─ 20261219000000_add_pickup_points/
+    └─ migration.sql
+  └─ 20261219010000_mutual_review_contract/
+    └─ migration.sql
+  └─ 20261219120000_add_saved_search_alerts/
+    └─ migration.sql
+      
+All migrations have been successfully applied.
+
+> gearloop@0.1.0 db:seed
+> tsx src/db/seed.ts
+
+→ Xoá dữ liệu cũ ...
+→ Tạo PolicySetting ...
+→ Tạo users (mật khẩu demo: demo123) ...
+→ Tạo categories + checklist ...
+→ Tạo điểm nhận đồ công khai (PickupPoint) ...
+→ Tạo items + giá theo ngày + tiền cọc + lịch 60 ngày ...
+
+✔ Seed xong: 6 users (1 admin, 2 owners, 3 renters), 3 categories, 3 pickup points, 4 items, 240 calendar days, 3 PolicySettings. Admin: admin@gearloop.local / demo123
+
+> gearloop@0.1.0 start
+> next start
+
+   ▲ Next.js 15.5.31
+   - Local:        http://localhost:3000
+   - Network:      http://172.31.0.3:3000
+
+ ✓ Starting...
+ ✓ Ready in 574ms
+[exit=0]
+Sun Dec 27 17:52:59 +07 2026

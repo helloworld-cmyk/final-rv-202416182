@@ -1,0 +1,196 @@
+$ docker compose -p gl-dr01-lai -f docker-compose.yml -f 40-override-doi-cong.yml --progress=plain build --no-cache
+Sun Dec 27 17:51:12 +07 2026
+ Image gl-dr01-lai-app Building 
+#1 [internal] load local bake definitions
+#1 reading from stdin 606B done
+#1 DONE 0.0s
+
+#2 [internal] load build definition from Dockerfile
+#2 transferring dockerfile: 928B done
+#2 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#3 ...
+
+#4 [auth] library/node:pull token for registry-1.docker.io
+#4 DONE 0.0s
+
+#3 [internal] load metadata for docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#3 DONE 1.6s
+
+#5 [internal] load .dockerignore
+#5 transferring context: 359B done
+#5 DONE 0.0s
+
+#6 [1/8] FROM docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293
+#6 resolve docker.io/library/node:20-alpine@sha256:fb4cd12c85ee03686f6af5362a0b0d56d50c58a04632e6c0fb8363f609372293 0.0s done
+#6 DONE 0.0s
+
+#7 [2/8] WORKDIR /app
+#7 CACHED
+
+#8 [internal] load build context
+#8 transferring context: 12.27MB 0.2s done
+#8 DONE 0.2s
+
+#9 [3/8] COPY package.json package-lock.json ./
+#9 DONE 0.0s
+
+#10 [4/8] RUN npm ci
+#10 6.654 npm warn deprecated eslint@9.39.5: This version is no longer supported. Please see https://eslint.org/version-support for other options.
+#10 17.01 
+#10 17.01 added 420 packages, and audited 427 packages in 16s
+#10 17.01 
+#10 17.01 162 packages are looking for funding
+#10 17.01   run `npm fund` for details
+#10 17.15 
+#10 17.15 9 vulnerabilities (2 moderate, 5 high, 2 critical)
+#10 17.15 
+#10 17.15 To address all issues (including breaking changes), run:
+#10 17.15   npm audit fix --force
+#10 17.15 
+#10 17.15 Run `npm audit` for details.
+#10 17.15 npm notice
+#10 17.15 npm notice New major version of npm available! 10.8.2 -> 12.2.3
+#10 17.15 npm notice Changelog: https://github.com/npm/cli/releases/tag/v12.2.3
+#10 17.15 npm notice To update run: npm install -g npm@12.2.3
+#10 17.15 npm notice
+#10 DONE 17.8s
+
+#11 [5/8] COPY prisma ./prisma
+#11 DONE 0.1s
+
+#12 [6/8] RUN npx prisma generate
+#12 0.846 warn The configuration property `package.json#prisma` is deprecated and will be removed in Prisma 7. Please migrate to a Prisma config file (e.g., `prisma.config.ts`).
+#12 0.846 For more information, see: https://pris.ly/prisma-config
+#12 0.846 
+#12 0.987 Prisma schema loaded from prisma/schema.prisma
+#12 1.440 
+#12 1.440 ✔ Generated Prisma Client (v6.19.3) to ./node_modules/@prisma/client in 199ms
+#12 1.440 
+#12 1.440 Start by importing your Prisma Client (See: https://pris.ly/d/importing-client)
+#12 1.440 
+#12 1.440 Tip: Interested in query caching in just a few lines of code? Try Accelerate today! https://pris.ly/tip-3-accelerate
+#12 1.440 
+#12 DONE 1.5s
+
+#13 [7/8] COPY . .
+#13 DONE 0.1s
+
+#14 [8/8] RUN npm run build
+#14 0.190 
+#14 0.190 > gearloop@0.1.0 build
+#14 0.190 > next build
+#14 0.190 
+#14 0.906    ▲ Next.js 15.5.31
+#14 0.906 
+#14 0.942    Creating an optimized production build ...
+#14 15.99  ✓ Compiled successfully in 12.9s
+#14 15.99    Linting and checking validity of types ...
+#14 21.39 
+#14 21.39 ./src/components/ui/date-range-picker.tsx
+#14 21.39 341:13  Warning: The attribute aria-expanded is not supported by the role textbox. This role is implicit on the element input.  jsx-a11y/role-supports-aria-props
+#14 21.39 384:13  Warning: The attribute aria-expanded is not supported by the role textbox. This role is implicit on the element input.  jsx-a11y/role-supports-aria-props
+#14 21.39 
+#14 21.39 info  - Need to disable some ESLint rules? Learn more here: https://nextjs.org/docs/app/api-reference/config/eslint#disabling-rules
+#14 25.77    Collecting page data ...
+#14 28.85    Generating static pages (0/6) ...
+#14 29.25    Generating static pages (1/6) 
+#14 29.25    Generating static pages (2/6) 
+#14 29.29    Generating static pages (4/6) 
+#14 29.29  ✓ Generating static pages (6/6)
+#14 29.95    Finalizing page optimization ...
+#14 29.95    Collecting build traces ...
+#14 35.40 
+#14 35.41 Route (app)                                      Size  First Load JS
+#14 35.41 ┌ ƒ /                                           189 B         118 kB
+#14 35.41 ├ ƒ /_not-found                                 243 B         103 kB
+#14 35.41 ├ ƒ /admin                                      171 B         106 kB
+#14 35.41 ├ ƒ /admin/audit-logs                         5.69 kB         118 kB
+#14 35.41 ├ ƒ /admin/items                              4.17 kB         134 kB
+#14 35.41 ├ ƒ /admin/users                              4.33 kB         134 kB
+#14 35.41 ├ ƒ /api/admin/audit-logs                       243 B         103 kB
+#14 35.41 ├ ƒ /api/admin/audit-logs/export                243 B         103 kB
+#14 35.41 ├ ƒ /api/admin/bookings/[id]/cancel             243 B         103 kB
+#14 35.41 ├ ƒ /api/admin/claims/[id]/resolve              243 B         103 kB
+#14 35.41 ├ ƒ /api/admin/claims/[id]/review               243 B         103 kB
+#14 35.41 ├ ƒ /api/admin/items                            243 B         103 kB
+#14 35.41 ├ ƒ /api/admin/items/[id]/restore               243 B         103 kB
+#14 35.41 ├ ƒ /api/admin/items/[id]/suspend               243 B         103 kB
+#14 35.41 ├ ƒ /api/admin/users                            243 B         103 kB
+#14 35.41 ├ ƒ /api/admin/users/[id]/lock                  243 B         103 kB
+#14 35.41 ├ ƒ /api/admin/users/[id]/unlock                243 B         103 kB
+#14 35.41 ├ ƒ /api/auth/[...nextauth]                     243 B         103 kB
+#14 35.41 ├ ƒ /api/bookings                               243 B         103 kB
+#14 35.41 ├ ƒ /api/bookings/[id]/approve                  243 B         103 kB
+#14 35.41 ├ ƒ /api/bookings/[id]/cancel                   243 B         103 kB
+#14 35.41 ├ ƒ /api/bookings/[id]/handover                 243 B         103 kB
+#14 35.41 ├ ƒ /api/bookings/[id]/pickup                   243 B         103 kB
+#14 35.41 ├ ƒ /api/bookings/[id]/reject                   243 B         103 kB
+#14 35.41 ├ ƒ /api/bookings/[id]/return                   243 B         103 kB
+#14 35.41 ├ ƒ /api/bookings/[id]/review-status            243 B         103 kB
+#14 35.41 ├ ƒ /api/bookings/[id]/reviews                  243 B         103 kB
+#14 35.41 ├ ƒ /api/bookings/owner                         243 B         103 kB
+#14 35.41 ├ ƒ /api/claims                                 243 B         103 kB
+#14 35.41 ├ ƒ /api/cron/deposits                          243 B         103 kB
+#14 35.41 ├ ƒ /api/health                                 243 B         103 kB
+#14 35.41 ├ ƒ /api/item-photos                            243 B         103 kB
+#14 35.41 ├ ƒ /api/item-photos/[filename]                 243 B         103 kB
+#14 35.41 ├ ƒ /api/items                                  243 B         103 kB
+#14 35.41 ├ ƒ /api/items/[id]                             243 B         103 kB
+#14 35.41 ├ ƒ /api/items/mine                             243 B         103 kB
+#14 35.41 ├ ƒ /api/items/mine/[id]                        243 B         103 kB
+#14 35.41 ├ ƒ /api/items/search                           243 B         103 kB
+#14 35.41 ├ ƒ /api/notifications                          243 B         103 kB
+#14 35.41 ├ ƒ /api/notifications/[id]/read                243 B         103 kB
+#14 35.41 ├ ƒ /api/notifications/read-all                 243 B         103 kB
+#14 35.41 ├ ƒ /api/owner/analytics/utilization            243 B         103 kB
+#14 35.41 ├ ƒ /api/saved-search-alerts                    243 B         103 kB
+#14 35.41 ├ ƒ /api/saved-search-alerts/[id]               243 B         103 kB
+#14 35.41 ├ ƒ /api/uploads/condition-photos               243 B         103 kB
+#14 35.41 ├ ƒ /api/uploads/condition-photos/[filename]    243 B         103 kB
+#14 35.41 ├ ƒ /api/users/[id]/review-summary              243 B         103 kB
+#14 35.41 ├ ƒ /api/vouchers                               243 B         103 kB
+#14 35.41 ├ ƒ /bookings                                 5.68 kB         118 kB
+#14 35.41 ├ ƒ /bookings/[id]/handover                   9.37 kB         144 kB
+#14 35.41 ├ ƒ /deposits                                   183 B         113 kB
+#14 35.41 ├ ƒ /disputes                                   189 B         117 kB
+#14 35.41 ├ ƒ /disputes/[id]                               2 kB         124 kB
+#14 35.41 ├ ƒ /forbidden                                  171 B         106 kB
+#14 35.41 ├ ƒ /items                                    4.46 kB         122 kB
+#14 35.41 ├ ƒ /items/[id]                               3.32 kB         144 kB
+#14 35.41 ├ ƒ /items/new                                5.09 kB         143 kB
+#14 35.41 ├ ƒ /login                                    2.35 kB         108 kB
+#14 35.41 ├ ƒ /my-items                                 6.42 kB         144 kB
+#14 35.41 ├ ƒ /my-items/utilization                     4.54 kB         117 kB
+#14 35.41 ├ ƒ /notifications                            7.14 kB         143 kB
+#14 35.41 ├ ƒ /requests                                 5.28 kB         118 kB
+#14 35.41 ├ ƒ /users/[id]                                 186 B         113 kB
+#14 35.41 └ ƒ /vouchers                                   186 B         113 kB
+#14 35.41 + First Load JS shared by all                  103 kB
+#14 35.41   ├ chunks/1255-938ff32cf2158a6c.js           46.6 kB
+#14 35.41   ├ chunks/4bd1b696-f785427dddbba9fb.js       54.2 kB
+#14 35.41   └ other shared chunks (total)               1.93 kB
+#14 35.41 
+#14 35.41 
+#14 35.41 ƒ  (Dynamic)  server-rendered on demand
+#14 35.41 
+#14 DONE 35.6s
+
+#15 exporting to image
+#15 exporting layers
+#15 exporting layers 26.0s done
+#15 exporting manifest sha256:a11467bb18390babd9a3029c466d882f3e3a3a51459397994ec588d6bfab6fa7 0.0s done
+#15 exporting config sha256:fcb5523a26e1c56026401458e098aab2e943176fcf5c51ef5d551fef8b7d1c98 done
+#15 exporting attestation manifest sha256:bd355c4157af7dea14fa60673eac7cd31bf3798f6a3792d9b9e867d244c04513 done
+#15 exporting manifest list sha256:1ab56c799dc6f2738e444b28cfac03e3b4bd4592b0e29b4d0b810cd75f604185 done
+#15 naming to docker.io/library/gl-dr01-lai-app:latest done
+#15 unpacking to docker.io/library/gl-dr01-lai-app:latest
+#15 unpacking to docker.io/library/gl-dr01-lai-app:latest 7.0s done
+#15 DONE 33.0s
+
+#16 resolving provenance for metadata file
+#16 DONE 0.0s
+ Image gl-dr01-lai-app Built 
+[exit=0]
+Sun Dec 27 17:52:43 +07 2026

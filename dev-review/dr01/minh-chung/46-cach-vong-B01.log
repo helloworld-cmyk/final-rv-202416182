@@ -1,0 +1,17 @@
+# Cách vòng cho B01, stack gl-dr01-wa (image gearloop-app), 27/12/2026 17:56. Container đang ở trạng thái thoát mã 1 sau kịch bản repro_seed_crash.mjs.
+$ docker compose ps -a app --format '{{.State}} (exit {{.ExitCode}})'
+exited (exit 1)
+$ docker compose -f docker-compose.yml -f 34-override-bo-seed.yml up -d
+ Container gl-dr01-wa-db-1 Running 
+ Container gl-dr01-wa-db-1 Healthy 
+ Container gl-dr01-wa-app-1 Started 
+$ curl -i http://localhost:4320/api/health
+HTTP/1.1 200 OK
+{"data":{"ok":true,"db":"up"}}
+
+$ psql: đếm cảnh báo đã lưu và số tin
+ alerts | items 
+--------+-------
+      1 |     4
+(1 row)
+
