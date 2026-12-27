@@ -1,0 +1,202 @@
+== B3.1 Tổng hợp theo thành viên (mọi file) 142 commit
+| Thành viên | Commit | Dòng thêm | Dòng xóa | Net | File đã chạm | Thêm, bỏ file sinh tự động và SVG | Thời gian |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lê Anh Dũng | 24 | 12.766 | 890 | 11.876 | 163 | 12.766 | 01/11–21/12 |
+| Nguyễn Hồng Đức | 34 | 10.269 | 2.037 | 8.232 | 159 | 9.447 | 31/10–21/12 |
+| Nguyễn Quốc Anh | 28 | 25.955 | 3.294 | 22.661 | 227 | 17.577 | 26/10–21/12 |
+| Nguyễn Quốc Bảo | 10 | 14.039 | 301 | 13.738 | 99 | 12.695 | 30/11–21/12 |
+| Phạm Trung Anh | 11 | 2.925 | 277 | 2.648 | 69 | 2.925 | 30/11–21/12 |
+| Trần Nguyên Hoàng | 1 | 2.913 | 12 | 2.901 | 18 | 2.913 | 01/12–01/12 |
+| Trần Tiến Đạt | 11 | 5.783 | 327 | 5.456 | 95 | 5.617 | 11/11–20/12 |
+| Vũ Đức Hiếu | 23 | 17.268 | 2.976 | 14.292 | 179 | 17.247 | 14/12–21/12 |
+
+== B3.2 Dòng thêm theo loại việc
+| Thành viên | Backend | Frontend | Test | Tài liệu | Cấu hình | Sinh tự động, ảnh SVG |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lê Anh Dũng | 2.619 | 4.881 | 3.717 | 1.373 | 176 | 0 |
+| Nguyễn Hồng Đức | 2.003 | 1.538 | 3.396 | 2.127 | 383 | 822 |
+| Nguyễn Quốc Anh | 2.750 | 3.150 | 3.511 | 7.612 | 554 | 8.378 |
+| Nguyễn Quốc Bảo | 3.843 | 4.717 | 4.068 | 64 | 3 | 1.344 |
+| Phạm Trung Anh | 699 | 578 | 1.249 | 399 | 0 | 0 |
+| Trần Nguyên Hoàng | 519 | 760 | 1.616 | 18 | 0 | 0 |
+| Trần Tiến Đạt | 1.772 | 871 | 2.515 | 339 | 120 | 166 |
+| Vũ Đức Hiếu | 4.963 | 1.881 | 6.665 | 3.738 | 0 | 21 |
+
+== B3.2b Số commit theo tiền tố message
+| Thành viên | feat | fix | docs | test | refactor | chore/ci/build | khác |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lê Anh Dũng | 8 | 7 | 2 | 4 | 1 | 2 | 0 |
+| Nguyễn Hồng Đức | 7 | 10 | 8 | 0 | 4 | 5 | 0 |
+| Nguyễn Quốc Anh | 3 | 12 | 7 | 0 | 0 | 2 | 4 |
+| Nguyễn Quốc Bảo | 6 | 3 | 1 | 0 | 0 | 0 | 0 |
+| Phạm Trung Anh | 3 | 3 | 3 | 2 | 0 | 0 | 0 |
+| Trần Nguyên Hoàng | 1 | 0 | 0 | 0 | 0 | 0 | 0 |
+| Trần Tiến Đạt | 4 | 0 | 0 | 0 | 0 | 0 | 7 |
+| Vũ Đức Hiếu | 3 | 6 | 11 | 2 | 1 | 0 | 0 |
+
+== B3.3 Commit theo tuần (ngày ghi là thứ Hai đầu tuần)
+| Thành viên | 26/10 | 02/11 | 09/11 | 16/11 | 23/11 | 30/11 | 07/12 | 14/12 | 21/12 | Số tuần có commit |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lê Anh Dũng | 2 | 1 | 1 | 2 | 0 | 5 | 1 | 11 | 1 | 8 |
+| Nguyễn Hồng Đức | 1 | 1 | 0 | 0 | 0 | 0 | 0 | 25 | 7 | 4 |
+| Nguyễn Quốc Anh | 16 | 0 | 2 | 1 | 0 | 0 | 1 | 1 | 7 | 6 |
+| Nguyễn Quốc Bảo | 0 | 0 | 0 | 0 | 0 | 1 | 1 | 2 | 6 | 4 |
+| Phạm Trung Anh | 0 | 0 | 0 | 0 | 0 | 2 | 2 | 5 | 2 | 4 |
+| Trần Nguyên Hoàng | 0 | 0 | 0 | 0 | 0 | 1 | 0 | 0 | 0 | 1 |
+| Trần Tiến Đạt | 0 | 0 | 1 | 1 | 0 | 1 | 0 | 8 | 0 | 4 |
+| Vũ Đức Hiếu | 0 | 0 | 0 | 0 | 0 | 0 | 0 | 22 | 1 | 2 |
+
+== B3.4 10 commit đổi nhiều dòng nhất
+| Commit | Tác giả trên main | Thêm | Xóa | Trong đó SVG/lock thêm | Mô tả |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| ec69e7a | Nguyễn Quốc Anh | 8.781 | 0 | 8.360 | chore: scaffold Next.js + TS app, CI, Docker — Sprint 1 nền móng |
+| dc77e6c | Nguyễn Quốc Anh | 6.245 | 1.650 | 0 | Feat/s2 marketplace UI (#230) |
+| f1742e4 | Nguyễn Quốc Anh | 3.938 | 682 | 0 | docs: tập trung tài liệu về docs/ và dọn dẹp repository (#197) |
+| 48a6254 | Nguyễn Quốc Bảo | 4.055 | 13 | 0 | feat(E3-F4): quản trị khóa/mở user, ẩn/bỏ ẩn tin đăng và nhật ký kiểm… (#253) |
+| a853d3f | Nguyễn Quốc Bảo | 3.928 | 9 | 0 | feat(E3-F1,E3-F2): xác nhận nhận đồ và trả đồ kèm biên bản ConditionR… (#236) |
+| 9029af6 | Lê Anh Dũng | 3.726 | 169 | 0 | feat(ui): rebuild E0-F3 storefront and AppShell v2 (#208) |
+| 4d7c1db | Vũ Đức Hiếu | 3.219 | 558 | 0 | fix: đồng bộ quy tắc Q9 và khóa giao dịch kiểm duyệt (E4-F2-T4 #280) (#346) |
+| 08416c9 | Trần Nguyên Hoàng | 2.913 | 12 | 0 | feat(E1-F4): tìm kiếm và xem chi tiết tin cho thuê công khai (US-004) (#221) |
+| 7148ddd | Vũ Đức Hiếu | 2.296 | 20 | 0 | feat(reviews): xây API, ràng buộc DB và kiểm thử đánh giá hai chiều (E4-F9-T2 #312) (#387) |
+| 0ae54d2 | Vũ Đức Hiếu | 1.219 | 807 | 0 | refactor: làm rõ kiến trúc phân lớp, tách actor/deposit rules và đối chiếu import (E4-F6-T1 #296) (#362) |
+
+commit net âm quá 200 dòng: []
+
+== B4 Chất lượng commit message
+| Thành viên | Rõ ràng | Tạm được | Mơ hồ |
+| --- | ---: | ---: | ---: |
+| Lê Anh Dũng | 23 | 1 | 0 |
+| Nguyễn Hồng Đức | 32 | 2 | 0 |
+| Nguyễn Quốc Anh | 23 | 5 | 0 |
+| Nguyễn Quốc Bảo | 9 | 1 | 0 |
+| Phạm Trung Anh | 11 | 0 | 0 |
+| Trần Nguyên Hoàng | 1 | 0 | 0 |
+| Trần Tiến Đạt | 4 | 7 | 0 |
+| Vũ Đức Hiếu | 23 | 0 | 0 |
+
+{'Rõ ràng': '126 (89%)', 'Tạm được': '16 (11%)', 'Mơ hồ': '0 (0%)'}
+  [Tạm được] Trần Tiến Đạt: E4-F8-T3 · Thêm nút lưu và hủy cảnh báo, kiểm thử toàn bộ hành trình (#391)  (3b2b715)
+  [Tạm được] Trần Tiến Đạt: E4-F12-T3 · Thêm nút xuất nhật ký và kiểm thử toàn bộ quá trình tải tệp (#392)  (6cd5c93)
+  [Tạm được] Trần Tiến Đạt: E4-F12-T2 · Xuất nhật ký theo từng đợt mà không bỏ sót hay lặp bản ghi (#390)  (23a9028)
+  [Tạm được] Trần Tiến Đạt: E4-F8-T2 · Lưu bộ lọc riêng tư và gửi một cảnh báo cho mỗi kết quả mới (#389)  (8716ed4)
+  [Tạm được] Nguyễn Hồng Đức: Fix/282 upload cleanup storage (#338)  (cc3294a)
+  [Tạm được] Trần Tiến Đạt: E2-F5-T6 · Kiểm thử US-009 + xử lý tương tranh giải phóng cọc (#251)  (babe1ea)
+  [Tạm được] Trần Tiến Đạt: E5-F5-T5: RELEASE khi từ chối/hủy + đối soát sổ cái (#237)  (74f3af0)
+  [Tạm được] Nguyễn Quốc Anh: Feat/s2 marketplace UI (#230)  (dc77e6c)
+  [Tạm được] Nguyễn Quốc Bảo: Feat/e1 f2 create manage item (#214)  (7ccb5e7)
+  [Tạm được] Lê Anh Dũng: Refactor/owner renter naming (#196)  (6350a14)
+  [Tạm được] Trần Tiến Đạt: Thêm khung test tự động(Vitest + Playwright) + smoke test (#194)  (5262325)
+  [Tạm được] Nguyễn Hồng Đức: Feat/60 contributing (#182)  (f45de5b)
+  [Tạm được] Nguyễn Quốc Anh: scrum: operating manual + epic template + dependabot + label taxonomy (chuẩn hoá theo course Scrum with GitHub Projects)  (aaf5af8)
+  [Tạm được] Nguyễn Quốc Anh: debug: in raw response của addProjectV2ItemById  (b2e6667)
+  [Tạm được] Nguyễn Quốc Anh: scrum: add workflow_dispatch for board automation testing  (829bc7c)
+  [Tạm được] Nguyễn Quốc Anh: scrum: board automation workflow + estimate field + working agreement  (a2c5ef2)
+
+== C.a Commit gốc trên nhánh PR (cộng commit thẳng vào main)
+| Thành viên | Commit trên main | Commit gốc trên nhánh | Dòng thêm trên nhánh (bỏ file sinh tự động, SVG) |
+| --- | ---: | ---: | ---: |
+| Lê Anh Dũng | 24 | 49 | 16.572 |
+| Nguyễn Hồng Đức | 34 | 59 | 9.722 |
+| Nguyễn Quốc Anh | 28 | 34 | 15.630 |
+| Nguyễn Quốc Bảo | 10 | 15 | 12.718 |
+| Phạm Trung Anh | 11 | 11 | 1.924 |
+| Trần Nguyên Hoàng | 1 | 1 | 620 |
+| Trần Tiến Đạt | 11 | 11 | 5.572 |
+| Vũ Đức Hiếu | 23 | 39 | 17.704 |
+| Codex (tác nhân AI) | 0 | 9 | 1.643 |
+
+tổng commit gốc 228
+
+== C.b PR có tác giả commit trên nhánh khác tác giả commit squash trên main
+| PR | Người mở | Tác giả trên main | Tác giả commit trên nhánh |
+| --- | ---: | ---: | ---: |
+| #212 | Phạm Trung Anh | Phạm Trung Anh | Codex (tác nhân AI) 1, Lê Anh Dũng 1 |
+| #213 | Phạm Trung Anh | Phạm Trung Anh | Codex (tác nhân AI) 1 |
+| #221 | Trần Nguyên Hoàng | Trần Nguyên Hoàng | Nguyễn Quốc Anh 1 |
+| #230 | Nguyễn Quốc Anh | Nguyễn Quốc Anh | Nguyễn Quốc Anh 6, Codex (tác nhân AI) 3, Lê Anh Dũng 2, Trần Nguyên Hoàng 1 |
+| #232 | Phạm Trung Anh | Phạm Trung Anh | Codex (tác nhân AI) 1 |
+| #233 | Phạm Trung Anh | Phạm Trung Anh | Codex (tác nhân AI) 2 |
+
+== D.a Số khai và số đo
+| Thành viên | Commit: khai | đo | Trang UI: khai | đo | File test: khai | đo |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lê Anh Dũng | 24 | 24 | 3 | 3 | 16 | 16 |
+| Nguyễn Hồng Đức | 33 | 34 | 2 | 2 | 10 | 10 |
+| Nguyễn Quốc Anh | 28 | 28 | 3 | 3 | 17 | 17 |
+| Nguyễn Quốc Bảo | 10 | 10 | 7 | 7 | 17 | 17 |
+| Phạm Trung Anh | 11 | 11 | 2 | 2 | 11 | 11 |
+| Trần Nguyên Hoàng | 1 | 1 | 2 | 2 | 5 | 5 |
+| Trần Tiến Đạt | 11 | 11 | 1 | 1 | 11 | 11 |
+| Vũ Đức Hiếu | 23 | 23 | 1 | 1 | 9 | 9 |
+
+| Thành viên | HTTP method: khai | theo người tạo file (main) | theo người viết hàm (main) | theo người tạo file (nhánh PR) | Bảng DB: khai | theo migration tạo bảng | theo model trong schema |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| Lê Anh Dũng | 9 | 5 | 4 | 11 | 17 | 17 | 1 |
+| Nguyễn Hồng Đức | 1 | 1 | 1 | 1 | 3 | 3 | 3 |
+| Nguyễn Quốc Anh | 11 | 9 | 13 | 5 | 0 | 0 | 16 |
+| Nguyễn Quốc Bảo | 14 | 16 | 15 | 16 | 0 | 0 | 0 |
+| Phạm Trung Anh | 3 | 3 | 3 | 2 | 1 | 1 | 1 |
+| Trần Nguyên Hoàng | 3 | 3 | 2 | 1 | 0 | 0 | 0 |
+| Trần Tiến Đạt | 3 | 5 | 4 | 5 | 3 | 3 | 3 |
+| Vũ Đức Hiếu | 1 | 3 | 3 | 3 | 0 | 0 | 0 |
+| Codex (tác nhân AI) | — | 0 | 0 | 1 | — | 0 | 0 |
+
+tổng đo trên main: 142 45 21 24 96 | file trong tests/report: 0
+file khác tác giả giữa main và nhánh PR:
+  src/app/api/admin/claims/[id]/review/route.ts: main=Phạm Trung Anh | nhánh=Codex (tác nhân AI)
+  src/app/api/bookings/[id]/approve/route.ts: main=Nguyễn Quốc Anh | nhánh=Lê Anh Dũng
+  src/app/api/bookings/[id]/cancel/route.ts: main=Nguyễn Quốc Anh | nhánh=Lê Anh Dũng
+  src/app/api/bookings/[id]/reject/route.ts: main=Nguyễn Quốc Anh | nhánh=Lê Anh Dũng
+  src/app/api/bookings/owner/route.ts: main=Nguyễn Quốc Anh | nhánh=Lê Anh Dũng
+  src/app/api/bookings/route.ts: main=Nguyễn Quốc Anh | nhánh=Lê Anh Dũng
+  src/app/api/items/[id]/route.ts: main=Trần Nguyên Hoàng | nhánh=Nguyễn Quốc Anh
+  src/app/api/items/mine/route.ts: main=Nguyễn Quốc Anh | nhánh=Trần Nguyên Hoàng
+  src/app/api/items/search/route.ts: main=Trần Nguyên Hoàng | nhánh=Nguyễn Quốc Anh
+  src/app/(app)/bookings/page.tsx: main=Nguyễn Quốc Anh | nhánh=Lê Anh Dũng
+  src/app/(app)/deposits/page.tsx: main=Nguyễn Quốc Anh | nhánh=Codex (tác nhân AI)
+  src/app/(app)/disputes/[id]/page.tsx: main=Phạm Trung Anh | nhánh=Codex (tác nhân AI)
+  src/app/(app)/disputes/page.tsx: main=Phạm Trung Anh | nhánh=Codex (tác nhân AI)
+  src/app/(app)/items/[id]/page.tsx: main=Trần Nguyên Hoàng | nhánh=Nguyễn Quốc Anh
+  src/app/(app)/items/page.tsx: main=Trần Nguyên Hoàng | nhánh=Nguyễn Quốc Anh
+  src/app/(app)/requests/page.tsx: main=Nguyễn Quốc Anh | nhánh=Lê Anh Dũng
+  e2e/auth-account.spec.ts: main=Phạm Trung Anh | nhánh=Codex (tác nhân AI)
+  e2e/session-expiry.spec.ts: main=Nguyễn Quốc Anh | nhánh=Codex (tác nhân AI)
+  src/features/auth/locked-account.test.ts: main=Phạm Trung Anh | nhánh=Codex (tác nhân AI)
+  src/features/auth/session-token.test.ts: main=Phạm Trung Anh | nhánh=Codex (tác nhân AI)
+  tests/bookings-integration.test.ts: main=Nguyễn Quốc Anh | nhánh=Lê Anh Dũng
+  tests/bookings-lifecycle.test.ts: main=Nguyễn Quốc Anh | nhánh=Lê Anh Dũng
+  tests/bookings-route.test.ts: main=Nguyễn Quốc Anh | nhánh=Lê Anh Dũng
+  tests/bookings-validation.test.ts: main=Nguyễn Quốc Anh | nhánh=Lê Anh Dũng
+  tests/claim-review.test.ts: main=Phạm Trung Anh | nhánh=Codex (tác nhân AI)
+  tests/deposit-history.test.ts: main=Nguyễn Quốc Anh | nhánh=Codex (tác nhân AI)
+  tests/deposit-ledger.test.ts: main=Nguyễn Quốc Anh | nhánh=Codex (tác nhân AI)
+  tests/item-management.test.ts: main=Nguyễn Quốc Anh | nhánh=Trần Nguyên Hoàng
+  tests/item-search-validation.test.ts: main=Trần Nguyên Hoàng | nhánh=Nguyễn Quốc Anh
+  tests/items-api-route.test.ts: main=Trần Nguyên Hoàng | nhánh=Nguyễn Quốc Anh
+  tests/public-item-repository.test.ts: main=Trần Nguyên Hoàng | nhánh=Nguyễn Quốc Anh
+  tests/public-item-service.test.ts: main=Trần Nguyên Hoàng | nhánh=Nguyễn Quốc Anh
+  tests/public-listing-page.test.ts: main=Trần Nguyên Hoàng | nhánh=Nguyễn Quốc Anh
+
+== D.b PR nêu trong cột 'Đóng góp chính'
+| Người khai | PR | Git và GitHub cho thấy |
+| --- | ---: | ---: |
+| Nguyễn Quốc Anh | #199 #221 #230 #464 #465 #466 #467 #468 | Có commit trên nhánh |
+| Nguyễn Hồng Đức | #182 #186 #250 #399 #453 #454 #461 #462 #477 #478 | Có commit trên nhánh |
+| Nguyễn Hồng Đức | #362 | Không có commit; có review; commit của Vũ Đức Hiếu |
+| Lê Anh Dũng | #184 #185 #193 #196 #207 #208 #215 #216 #217 #218 #219 #230 #231 #241 #247 #248 #377 #379 #401 #402 #463 | Có commit trên nhánh |
+| Lê Anh Dũng | #400 | PR đóng, không merge |
+| Lê Anh Dũng | #477 | Đồng tác giả (dòng Co-authored-by hoặc merge commit) |
+| Lê Anh Dũng | #237 #251 #252 #253 #337 #353 #375 #465 #468 #473 #475 #479 | Khai review, có review trên GitHub |
+| Nguyễn Quốc Bảo | #214 #236 #253 #254 #404 #405 #406 #473 #475 #479 | Có commit trên nhánh |
+| Nguyễn Quốc Bảo | #373 | Không có commit; commit của Nguyễn Hồng Đức |
+| Trần Nguyên Hoàng | #221 | Không có commit; người mở PR, commit của Nguyễn Quốc Anh |
+| Vũ Đức Hiếu | #238 #239 #240 #397 #476 | Có commit trên nhánh |
+| Trần Tiến Đạt | #383 | Không có commit; commit của Nguyễn Hồng Đức |
+| Trần Tiến Đạt | #390 #392 | Có commit trên nhánh |
+| Phạm Trung Anh | #212 | Không có commit; người mở PR, commit của Codex (tác nhân AI), Lê Anh Dũng |
+| Phạm Trung Anh | #213 #232 #233 | Không có commit; người mở PR, commit của Codex (tác nhân AI) |
+| Phạm Trung Anh | #393 #395 #403 #469 | Có commit trên nhánh |
+| Phạm Trung Anh | #470 #471 | PR đóng, không merge |
+
+số PR của người khác đã review: {'Nguyễn Hồng Đức': 31, 'Lê Anh Dũng': 42, 'Nguyễn Quốc Anh': 17, 'Nguyễn Quốc Bảo': 7, 'Trần Nguyên Hoàng': 0, 'Vũ Đức Hiếu': 28, 'Trần Tiến Đạt': 6, 'Phạm Trung Anh': 6}
+ec69e7a: Nguyễn Quốc Anh | chore: scaffold Next.js + TS app, CI, Docker — Sprint 1 nền móng
