@@ -7,4 +7,4 @@ Tài liệu chính: `ur02.md`. Bản tách theo subtask: `ur02-1.md` (checklist 
 - Đối chiếu Acceptance Criteria, kết quả thực tế, mức độ hoàn thành nhóm khai báo.
 
 ## Trạng thái
-- Đã rà soát tĩnh và thử tay một phần 10 AC (`KC-01` đến `KC-06`). Chưa nghiệm thu.
+- Đã chạy đủ 41 AC (26–27/12/2026): 38 đạt, 2 đạt một phần (`AC-16.3`, `AC-24.2`), 1 không đạt (`AC-20.1`). Xem `ur02-1.md` §4.0.
